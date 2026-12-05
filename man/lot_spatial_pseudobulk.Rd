@@ -6,7 +6,7 @@
 \usage{
 lot_spatial_pseudobulk(
   counts,
-  spots,
+  spots = NULL,
   section_col,
   group_col,
   window_col = NULL,
@@ -15,15 +15,21 @@ lot_spatial_pseudobulk(
   window_levels = NULL,
   spot_col = NULL,
   min_spots = 20L,
-  scale_factor = 10000
+  scale_factor = 10000,
+  assay_name = "counts"
 )
 }
 \arguments{
 \item{counts}{A numeric matrix (or sparse matrix) of raw counts with one
 row per gene and one column per spot. Column names must match
-`rownames(spots)` or `spots[[spot_col]]`.}
+`rownames(spots)` or `spots[[spot_col]]`. It can also be a
+`SummarizedExperiment`, `SingleCellExperiment` or `SpatialExperiment`:
+counts are then taken from `assay_name` and, if `spots` is `NULL`, spot
+annotations from `colData()`. For a Seurat object, pass
+`SeuratObject::LayerData(obj, layer = "counts")` and `obj[[]]`.}
 
-\item{spots}{A data frame with one row per spot.}
+\item{spots}{A data frame with one row per spot; may be `NULL` when
+`counts` is a `SummarizedExperiment`.}
 
 \item{section_col}{Column of `spots` identifying the tissue section.}
 
@@ -50,6 +56,9 @@ profiles are dropped with a message.}
 
 \item{scale_factor}{Library-size scale for normalisation (counts per
 `scale_factor`).}
+
+\item{assay_name}{Assay holding raw counts when `counts` is a
+`SummarizedExperiment`.}
 }
 \value{
 A list with `expression` (genes x profiles, mean log1p-normalised

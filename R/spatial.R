@@ -52,8 +52,15 @@ lot_consensus_restart <- function(depths, absolute = TRUE) {
 #'
 #' @param counts A numeric matrix (or sparse matrix) of raw counts with one
 #'   row per gene and one column per spot. Column names must match
-#'   `rownames(spots)` or `spots[[spot_col]]`.
-#' @param spots A data frame with one row per spot.
+#'   `rownames(spots)` or `spots[[spot_col]]`. It can also be a
+#'   `SummarizedExperiment`, `SingleCellExperiment` or `SpatialExperiment`:
+#'   counts are then taken from `assay_name` and, if `spots` is `NULL`, spot
+#'   annotations from `colData()`. For a Seurat object, pass
+#'   `SeuratObject::LayerData(obj, layer = "counts")` and `obj[[]]`.
+#' @param spots A data frame with one row per spot; may be `NULL` when
+#'   `counts` is a `SummarizedExperiment`.
+#' @param assay_name Assay holding raw counts when `counts` is a
+#'   `SummarizedExperiment`.
 #' @param section_col Column of `spots` identifying the tissue section.
 #' @param group_col Column of `spots` identifying the donor or disease group.
 #' @param window_col Column of `spots` holding a window label for each spot,
@@ -97,12 +104,14 @@ lot_consensus_restart <- function(depths, absolute = TRUE) {
 #' head(pb$metadata)
 #'
 #' @export
-lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
+lot_spatial_pseudobulk <- function(counts, spots = NULL, section_col, group_col,
                                    window_col = NULL, depth_col = NULL,
                                    breaks = NULL, window_levels = NULL,
                                    spot_col = NULL, min_spots = 20L,
-                                   scale_factor = 1e4) {
-  spots <- as.data.frame(spots)
+                                   scale_factor = 1e4, assay_name = "counts") {
+  inp <- .lot_spot_input(counts, spots, assay_name)
+  counts <- inp$counts
+  spots <- inp$spots
   ids <- if (is.null(spot_col)) rownames(spots) else as.character(spots[[spot_col]])
   if (is.null(colnames(counts)) || !all(ids %in% colnames(counts))) {
     stop("Spot identifiers in `spots` must match `colnames(counts)`.", call. = FALSE)
@@ -159,6 +168,145 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
                        c("sample_id", "subject_id", "visit", "group", "n_spots")]
   rownames(metadata) <- NULL
   list(expression = expression[, metadata$sample_id, drop = FALSE], metadata = metadata)
+}
+
+
+# Internal: accept a count matrix plus spot table, or a SummarizedExperiment
+# (including SingleCellExperiment and SpatialExperiment) whose colData holds
+# the spot annotations.
+.lot_spot_input <- function(counts, spots, assay_name = "counts") {
+  if (methods::is(counts, "SummarizedExperiment")) {
+    if (!assay_name %in% SummarizedExperiment::assayNames(counts)) {
+      stop("Assay '", assay_name, "' not found; available: ",
+           paste(SummarizedExperiment::assayNames(counts), collapse = ", "), ".",
+           call. = FALSE)
+    }
+    if (is.null(spots)) spots <- SummarizedExperiment::colData(counts)
+    counts <- SummarizedExperiment::assay(counts, assay_name)
+  }
+  if (is.null(spots)) {
+    stop("Give `spots` (a data frame with one row per spot).", call. = FALSE)
+  }
+  spots <- as.data.frame(spots)
+  if (is.null(rownames(spots)) || identical(rownames(spots), as.character(seq_len(nrow(spots))))) {
+    if (!is.null(colnames(counts)) && nrow(spots) == ncol(counts)) rownames(spots) <- colnames(counts)
+  }
+  list(counts = counts, spots = spots)
+}
+
+
+#' Name spatial clusters as depth windows by marker genes
+#'
+#' Turns clusters from any domain-detection method (BANKSY, GraphST,
+#' SpatialPCA, Seurat clustering, GASTON domains) into named depth windows
+#' without manual annotation: each cluster is given the window whose marker
+#' set it expresses most strongly. The output can be passed as `window_col`
+#' to [lot_spatial_pseudobulk()].
+#'
+#' @param counts Raw counts (genes x spots), or a `SummarizedExperiment`
+#'   (including `SpatialExperiment`), as for [lot_spatial_pseudobulk()].
+#' @param spots A data frame with one row per spot (or `NULL` for a
+#'   `SummarizedExperiment`, whose `colData()` is used).
+#' @param cluster_col Column of `spots` with each spot's cluster.
+#' @param section_col Column of `spots` with each spot's tissue section.
+#'   Clusters are named separately in each section.
+#' @param markers A named list of character vectors: one marker set per
+#'   window, named by the window (for example `list(upper = ..., deep = ...,
+#'   WM = ...)`). Genes absent from `counts` are ignored.
+#' @param min_spots Clusters with fewer spots in a section are left unnamed
+#'   (`NA`).
+#' @param scale_factor Library-size scale for normalisation.
+#' @param assay_name Assay holding raw counts for a `SummarizedExperiment`.
+#'
+#' @return A character vector with one window name per spot (in the order
+#'   of `spots`), `NA` for spots in clusters below `min_spots`. The scores
+#'   behind each choice are attached as attribute `"scores"` (one row per
+#'   section and cluster).
+#'
+#' @details Counts are normalised to `scale_factor` per spot and
+#' log1p-transformed. Within each section, each marker gene is z-scored
+#' across spots, and a spot's score for a window is the mean z-score of that
+#' window's markers. A cluster takes the window with the highest mean score
+#' over its spots. Several clusters may receive the same window, and a window
+#' may receive no cluster in a section; such sections simply lack that
+#' window downstream. The marker sets must be chosen before looking at any
+#' labels; the naming then uses no annotation.
+#'
+#' @examples
+#' set.seed(1)
+#' genes <- c("A1", "A2", "B1", "B2", "C1", "C2", paste0("g", 1:20))
+#' depth <- rep(1:3, each = 40)
+#' counts <- matrix(rpois(length(genes) * 120, 5), length(genes), 120,
+#'                  dimnames = list(genes, paste0("s", 1:120)))
+#' counts[c("A1", "A2"), depth == 1] <- counts[c("A1", "A2"), depth == 1] + 20
+#' counts[c("B1", "B2"), depth == 2] <- counts[c("B1", "B2"), depth == 2] + 20
+#' counts[c("C1", "C2"), depth == 3] <- counts[c("C1", "C2"), depth == 3] + 20
+#' spots <- data.frame(section = "S1", cluster = paste0("k", depth),
+#'                     row.names = colnames(counts))
+#' win <- lot_name_windows(counts, spots, cluster_col = "cluster",
+#'                         section_col = "section",
+#'                         markers = list(upper = c("A1", "A2"),
+#'                                        deep = c("B1", "B2"),
+#'                                        WM = c("C1", "C2")))
+#' table(spots$cluster, win)
+#'
+#' @export
+lot_name_windows <- function(counts, spots = NULL, cluster_col, section_col, markers,
+                             min_spots = 20L, scale_factor = 1e4,
+                             assay_name = "counts") {
+  inp <- .lot_spot_input(counts, spots, assay_name)
+  counts <- inp$counts
+  spots <- inp$spots
+  if (!is.list(markers) || is.null(names(markers)) || any(!nzchar(names(markers)))) {
+    stop("`markers` must be a named list of marker-gene vectors, one per window.",
+         call. = FALSE)
+  }
+  for (cc in c(cluster_col, section_col)) {
+    if (!cc %in% names(spots)) stop("Column '", cc, "' not found in `spots`.", call. = FALSE)
+  }
+  if (ncol(counts) != nrow(spots)) {
+    stop("`counts` must have one column per row of `spots`.", call. = FALSE)
+  }
+  if (!is.null(colnames(counts)) && !is.null(rownames(spots)) &&
+      !identical(colnames(counts), rownames(spots))) {
+    if (!all(rownames(spots) %in% colnames(counts))) {
+      stop("rownames(spots) must match colnames(counts).", call. = FALSE)
+    }
+    counts <- counts[, rownames(spots), drop = FALSE]
+  }
+  sets <- lapply(markers, function(g) intersect(g, rownames(counts)))
+  if (any(lengths(sets) == 0L)) {
+    stop("No marker genes found in `counts` for: ",
+         paste(names(sets)[lengths(sets) == 0L], collapse = ", "), ".", call. = FALSE)
+  }
+  lib <- colSums(counts)
+  lib[lib == 0] <- 1
+  genes <- unique(unlist(sets))
+  x <- log1p(t(as.matrix(counts[genes, , drop = FALSE])) / lib * scale_factor)
+  cluster <- as.character(spots[[cluster_col]])
+  section <- as.character(spots[[section_col]])
+  out <- rep(NA_character_, nrow(spots))
+  rows <- list()
+  for (s in unique(section)) {
+    idx <- which(section == s)
+    xs <- x[idx, , drop = FALSE]
+    mu <- colMeans(xs)
+    sdv <- sqrt(colMeans(sweep(xs, 2, mu)^2))
+    z <- sweep(sweep(xs, 2, mu), 2, sdv + 1e-6, "/")
+    sc <- vapply(sets, function(g) rowMeans(z[, g, drop = FALSE]), numeric(length(idx)))
+    sc <- matrix(sc, nrow = length(idx), dimnames = list(NULL, names(sets)))
+    for (k in unique(cluster[idx][!is.na(cluster[idx])])) {
+      m <- !is.na(cluster[idx]) & cluster[idx] == k
+      if (sum(m) < min_spots) next
+      cs <- colMeans(sc[m, , drop = FALSE])
+      out[idx[m]] <- names(sets)[which.max(cs)]
+      rows[[length(rows) + 1L]] <- data.frame(section = s, cluster = k, n_spots = sum(m),
+                                              t(cs), window = names(sets)[which.max(cs)],
+                                              check.names = FALSE, stringsAsFactors = FALSE)
+    }
+  }
+  attr(out, "scores") <- if (length(rows)) do.call(rbind, rows) else NULL
+  out
 }
 
 
