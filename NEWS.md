@@ -1,5 +1,13 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.3
+
+### New features
+
+* New `lot_name_windows()` names clusters from any spatial domain method (BANKSY, GraphST, SpatialPCA, Seurat clustering, GASTON domains) as depth windows by user-supplied marker genes, without manual annotation. Its output goes into `lot_spatial_pseudobulk()` as `window_col`.
+* `lot_spatial_pseudobulk()` and `lot_name_windows()` accept a `SummarizedExperiment`, `SingleCellExperiment` or `SpatialExperiment` directly (counts from `assay_name`, spot annotations from `colData()`). Seurat users pass the counts layer and `obj[[]]`; there is no Seurat dependency.
+* The spatial vignette gains "Starting from clusters: Seurat, SpatialExperiment, BANKSY", a path that needs no depth model.
+
 ## LongOmicsTraj 0.99.2
 
 * OTS now stands for Ordinal Trajectory States (previously Omics Trajectory Signatures) throughout the documentation, vignettes and printed output. Function names, arguments and results are unchanged.

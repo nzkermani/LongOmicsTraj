@@ -69,3 +69,41 @@ test_that("lot_topology_agreement recovers shared topologies and a group-specifi
   expect_true(rel$p >= 0.1 && rel$p <= 1)
   expect_equal(rel$p, 0.1)                       # observed exceeds every permutation
 })
+
+test_that("lot_name_windows names clusters by their strongest marker set", {
+  set.seed(5)
+  genes <- c("A1", "A2", "B1", "B2", "C1", "C2", paste0("g", 1:20))
+  depth <- rep(rep(1:3, each = 30), 2)
+  counts <- matrix(rpois(length(genes) * 180, 5), length(genes), 180,
+                   dimnames = list(genes, paste0("s", 1:180)))
+  counts[c("A1", "A2"), depth == 1] <- counts[c("A1", "A2"), depth == 1] + 20
+  counts[c("B1", "B2"), depth == 2] <- counts[c("B1", "B2"), depth == 2] + 20
+  counts[c("C1", "C2"), depth == 3] <- counts[c("C1", "C2"), depth == 3] + 20
+  spots <- data.frame(section = rep(c("S1", "S2"), each = 90),
+                      cluster = paste0("k", depth, c("x", "y")[rep(1:2, each = 90)]),
+                      row.names = colnames(counts))
+  spots$cluster[1:5] <- "tiny"                       # below min_spots: left unnamed
+  mk <- list(upper = c("A1", "A2", "notagene"), deep = c("B1", "B2"), WM = c("C1", "C2"))
+  win <- lot_name_windows(counts, spots, "cluster", "section", mk)
+  expect_true(all(is.na(win[1:5])))
+  expect_equal(unname(win[-(1:5)]), c("upper", "deep", "WM")[depth[-(1:5)]])
+  sc <- attr(win, "scores")
+  expect_true(all(c("section", "cluster", "n_spots", "upper", "deep", "WM", "window") %in% names(sc)))
+  # SummarizedExperiment input gives the same answer, and feeds lot_spatial_pseudobulk
+  se <- SummarizedExperiment::SummarizedExperiment(
+    assays = list(counts = counts), colData = S4Vectors::DataFrame(spots))
+  expect_identical(as.vector(lot_name_windows(se, cluster_col = "cluster", section_col = "section",
+                                              markers = mk)), as.vector(win))
+  SummarizedExperiment::colData(se)$window <- win
+  SummarizedExperiment::colData(se)$donor <- ifelse(spots$section == "S1", "D1", "D2")
+  pb <- suppressMessages(lot_spatial_pseudobulk(se, section_col = "section", group_col = "donor",
+                                                window_col = "window",
+                                                window_levels = c("upper", "deep", "WM")))
+  expect_equal(nrow(pb$metadata), 6L)
+  expect_error(lot_name_windows(counts, spots, "cluster", "section", list(upper = "zzz")),
+               "No marker genes")
+  expect_error(lot_name_windows(counts, spots, "cluster", "section", list("A1")), "named list")
+  expect_error(lot_spatial_pseudobulk(se, section_col = "section", group_col = "donor",
+                                      window_col = "window", window_levels = "upper",
+                                      assay_name = "logcounts"), "not found")
+})

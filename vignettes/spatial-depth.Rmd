@@ -38,6 +38,9 @@ The workflow has five steps, each one function call:
 * A **depth coordinate or layer label for every spot**. Any method works: GASTON
   isodepth, Belayer, distance from a tissue boundary, or annotated layers.
   If your depth model has random restarts, keep all of them for step 1.
+  If you only have **clusters** (from Seurat, BANKSY, GraphST, SpatialPCA or
+  similar) and no depth model, skip step 1 and see
+  [Starting from clusters](#starting-from-clusters-seurat-spatialexperiment-banksy).
 * **Several sections per donor** if possible, and **at least three donors or
   groups**. Relative centring (step 4) needs three or more groups.
 
@@ -134,6 +137,72 @@ head(pb$metadata)
 ```
 
 `pb$expression` and `pb$metadata` go straight into `lot_create()`.
+
+### Starting from clusters: Seurat, SpatialExperiment, BANKSY
+
+A depth model is not required. In the human cortex, windows from BANKSY,
+GraphST or SpatialPCA clusters gave depth patterns that replicated across
+donors about as well as windows from a depth model, as long as the windows
+followed depth. Two things are needed: clusters, and a short list of marker
+genes for each window, chosen **before** looking at any labels.
+
+`lot_name_windows()` gives each cluster the window whose markers it expresses
+most strongly (marker genes are z-scored within each section and averaged
+per cluster). It uses no annotation, and the result goes into
+`lot_spatial_pseudobulk()` as `window_col`.
+
+Here the clusters are simply bands of the simulated tissue, and the markers
+are genes known (from the simulation design) to be high in each window:
+
+```{r name-windows}
+spots$cluster <- paste0("k", cut(spots$true_depth, 5, labels = FALSE))   # stand-in for any clustering
+markers <- list(upper = genes[which(up1 == -1 & up2 == 0)][1:5],          # high in the upper window
+                deep  = genes[which(up1 == 1 & up2 == -1)][1:5],          # peak in the deep window
+                WM    = genes[which(up1 == 0 & up2 == 1)][1:5])           # rise into white matter
+spots$window <- lot_name_windows(counts, spots, cluster_col = "cluster",
+                                 section_col = "section", markers = markers)
+table(cluster = spots$cluster, window = spots$window)[, c("upper", "deep", "WM")]
+pb_clusters <- lot_spatial_pseudobulk(counts, spots, section_col = "section", group_col = "donor",
+                                      window_col = "window", window_levels = c("upper", "deep", "WM"))
+```
+
+Several clusters can share a window, and a window can be missing in a
+section; LongOmicsTraj uses the sections available for each window.
+
+**From a SpatialExperiment or SingleCellExperiment.** Both functions accept
+the object directly: counts come from the `counts` assay (change with
+`assay_name`) and spot annotations from `colData()`. For example, with BANKSY
+in domain-segmentation mode (its authors recommend `lambda = 0.2` and
+`k_geom = 18` for Visium v1/v2 data, and `lambda = 0.8` for single-cell-resolution data):
+
+```{r spe, eval = FALSE}
+library(Banksy)
+spe <- computeBanksy(spe, assay_name = "logcounts", compute_agf = TRUE, k_geom = 18)
+spe <- runBanksyPCA(spe, use_agf = TRUE, lambda = 0.2, npcs = 20, seed = 1)
+spe <- clusterBanksy(spe, use_agf = TRUE, lambda = 0.2, npcs = 20, seed = 1)
+spe$cluster <- spe[[grep("^clust", names(colData(spe)), value = TRUE)[1]]]
+spe$window <- lot_name_windows(spe, cluster_col = "cluster", section_col = "sample_id",
+                               markers = markers)
+pb <- lot_spatial_pseudobulk(spe, section_col = "sample_id", group_col = "donor",
+                             window_col = "window", window_levels = c("upper", "deep", "WM"))
+```
+
+**From a Seurat object.** LongOmicsTraj does not depend on Seurat; pass the
+raw counts and the cell metadata. The clusters can come from
+`Seurat::FindClusters()` or from BANKSY through `SeuratWrappers::RunBanksy()`:
+
+```{r seurat, eval = FALSE}
+counts <- SeuratObject::LayerData(obj, assay = "Spatial", layer = "counts")
+spots <- obj[[]]                       # one row per spot, rownames = spot barcodes
+spots$window <- lot_name_windows(counts, spots, cluster_col = "seurat_clusters",
+                                 section_col = "orig.ident", markers = markers)
+pb <- lot_spatial_pseudobulk(counts, spots, section_col = "orig.ident", group_col = "donor",
+                             window_col = "window", window_levels = c("upper", "deep", "WM"))
+```
+
+Whatever the source, step 3 tells you whether the windows carry a depth
+signal: windows that do not follow depth give agreement close to the
+permutation null.
 
 ## Step 3: check that depth patterns replicate across donors
 
