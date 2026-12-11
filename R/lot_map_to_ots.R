@@ -68,11 +68,11 @@
   }
 
   d <- data.table::as.data.table(
-    as.data.frame(deltas)
+    as.list(deltas)
   )
 
   t <- data.table::as.data.table(
-    as.data.frame(thresholds)
+    as.list(thresholds)
   )
 
   t <- t[

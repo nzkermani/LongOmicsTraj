@@ -148,7 +148,7 @@ healthy <- pb$metadata$group %in% c("H1", "H2", "H3")
 E_h <- pb$expression[, healthy]; M_h <- pb$metadata[healthy, ]
 visits <- c("upper", "deep", "WM")
 agree <- lapply(c(none = "none", median = "median", relative = "relative"), function(cc)
-  lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 19))
+  lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 9))
 data.frame(agreement = sapply(agree, `[[`, "agreement"),
            kappa = sapply(agree, `[[`, "kappa"),
            null_mean = sapply(agree, function(a) mean(a$null)),

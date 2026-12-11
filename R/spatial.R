@@ -205,6 +205,23 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
 #' it against the permutation null rather than in absolute terms. The
 #' smallest attainable p-value is 1 / (nperm + 1).
 #'
+#' @examples
+#' visits <- c("upper", "middle", "deep")
+#' metadata <- expand.grid(
+#'   visit = visits, subject_id = c("p1", "p2"),
+#'   group = c("a", "b"), stringsAsFactors = FALSE
+#' )
+#' metadata$sample_id <- paste0("s", seq_len(nrow(metadata)))
+#' expression <- rbind(
+#'   increase = rep(c(0, 1, 2), 4),
+#'   decrease = rep(c(2, 1, 0), 4),
+#'   rebound = rep(c(1, 0, 1), 4)
+#' )
+#' colnames(expression) <- metadata$sample_id
+#' agreement <- lot_topology_agreement(expression, metadata, visits,
+#'   center = "none", nperm = 0L
+#' )
+#' agreement$agreement
 #' @export
 lot_topology_agreement <- function(expression, metadata, visits,
                                    center = c("relative", "median", "mean", "none"),
@@ -222,10 +239,10 @@ lot_topology_agreement <- function(expression, metadata, visits,
       visit_col = "visit", estimator = "empirical",
       overwrite = TRUE, verbose = FALSE
     )
-    l <- suppressWarnings(lot_compute_deltas(l,
+    l <- lot_compute_deltas(l,
       assay = assay, visits = visits,
       overwrite = TRUE, center = center
-    ))
+    )
     l <- lot_compute_thresholds(l,
       assay = assay, visits = visits, method = method,
       k = k, overwrite = TRUE, verbose = FALSE
