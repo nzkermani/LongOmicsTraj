@@ -11,7 +11,7 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(crop = FALSE, collapse = TRUE, comment = "#>")
 library(LongOmicsTraj)
 ```
 
@@ -127,7 +127,7 @@ mae <- lot_mae(object)
 se <- MultiAssayExperiment::experiments(mae)[["transcriptomics"]]
 head(SummarizedExperiment::colData(se))
 methods::validObject(object)
-lot_settings(object)$visits
+lot_settings(object)$empirical_transcriptomics$visits
 ```
 
 The GLUCOLD and clustering vignettes demonstrate Boolean cross-arm queries,

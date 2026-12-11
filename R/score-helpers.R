@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .score_normalise_options <- function(purity) {
   if (inherits(purity, "lot_cluster_purity")) {

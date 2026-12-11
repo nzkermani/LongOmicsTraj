@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .purity_normalise_options <- function(assignments, purity_threshold = 0.9) {
   if (

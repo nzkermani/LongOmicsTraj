@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .consensus_normalise_options <- function(min_agreement = 2L, mode = c("strict", "majority")) {
   mode <- match.arg(

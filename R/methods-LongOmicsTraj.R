@@ -48,13 +48,13 @@ methods::setMethod(
     result_slots <- stage$result_slots
     status_symbol <- stage$status_symbol
     cat("\nLongOmicsTraj object\n")
-    cat(paste0(strrep("─", 44), "\n"))
+    cat(paste0(strrep("\u2500", 44), "\n"))
     cat("\nAssays\n")
     if (length(assay_names) == 0L) {
       cat("  None\n")
     } else {
       for (i in seq_along(assay_names)) {
-        cat("  ", assay_names[[i]], ": ", feature_counts[[i]], " features × ", sample_counts[[i]],
+        cat("  ", assay_names[[i]], ": ", feature_counts[[i]], " features \u00d7 ", sample_counts[[i]],
           " samples\n",
           sep = ""
         )
@@ -68,7 +68,7 @@ methods::setMethod(
     }
     cat("\nStudy design\n")
     if (length(visit_values) > 0L) {
-      cat("  Visits : ", paste(visit_values, collapse = " → "), "\n", sep = "")
+      cat("  Visits : ", paste(visit_values, collapse = " \u2192 "), "\n", sep = "")
     } else {
       cat("  Visits : not available\n")
     }

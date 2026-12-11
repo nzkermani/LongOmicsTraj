@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .empirical_normalise_options <- function(object, assay, group_col = "group", visit_col = "visit", overwrite = FALSE) {
   if (!assay %in% names(MultiAssayExperiment::experiments(lot_mae(object)))) {

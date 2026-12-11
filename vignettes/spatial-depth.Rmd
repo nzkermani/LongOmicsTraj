@@ -8,7 +8,7 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.6)
+knitr::opts_chunk$set(crop = FALSE, collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.6)
 ```
 
 Many tissues are organised along a depth axis: cortical layers, the epidermis,

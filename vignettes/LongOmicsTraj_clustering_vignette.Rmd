@@ -14,7 +14,7 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(
+knitr::opts_chunk$set(crop = FALSE,
   collapse = TRUE,
   comment = "#>",
   fig.width = 8,
@@ -589,13 +589,13 @@ lot_plot_trajectory(
 
 This workflow separates three related but distinct questions:
 
-1. **Do genes have similar numerical profiles?**  
+1. **Do genes have similar numerical profiles?**
    Addressed by k-means, PAM or FlexMix clustering.
 
-2. **Do members of a cluster share the same temporal topology?**  
+2. **Do members of a cluster share the same temporal topology?**
    Addressed by topology purity and entropy.
 
-3. **Do different clusters represent distinct temporal behaviours?**  
+3. **Do different clusters represent distinct temporal behaviours?**
    Addressed by topology coverage and duplicate topology counts.
 
 A clustering solution may have favourable likelihood or compactness while

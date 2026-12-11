@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .topology_plot_normalise_options <- function(
   object, value_type = c("scaled", "raw"), max_feature_lines = 50L, purity_threshold = 0.9,

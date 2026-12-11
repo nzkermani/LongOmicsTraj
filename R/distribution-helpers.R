@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .distribution_normalise_options <- function(object, type = c("proportion", "count"), palette = "Set3") {
   type <- match.arg(

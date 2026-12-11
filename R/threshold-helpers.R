@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .threshold_normalise_options <- function(
   object, assay, method = c("fixed", "global_mad", "gene_mad", "hybrid", "quantile"),

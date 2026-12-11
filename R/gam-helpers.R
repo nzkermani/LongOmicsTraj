@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .gam_normalise_options <- function(object, assay, overwrite = FALSE) {
   if (!requireNamespace("mgcv", quietly = TRUE)) {
@@ -66,7 +66,7 @@
     grid[[subject_col]] <- meta[[subject_col]][1]
   }
 
-  # 🚀 CRITICAL: Construct the exact name of the random effect smooth to drop during prediction
+  # Name the subject smooth to exclude from population-level predictions.
   random_smooth_name <- paste0("s(", subject_col, ")")
   list(grid = grid, random_smooth_name = random_smooth_name)
 }
@@ -123,7 +123,7 @@
 
     if (is.null(fit)) return(make_fallback_df())
 
-    # 🚀 CRITICAL FIX: Safe prediction splitting based on model engine type
+    # Predict using the fitted model engine.
     preds <- tryCatch(
       {
         if (is_gam) {

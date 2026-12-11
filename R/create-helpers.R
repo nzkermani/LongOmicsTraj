@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .create_normalise_options <- function(expression, metadata, assay = "transcriptomics", feature_type = "feature") {
   if (missing(expression)) {

@@ -1,12 +1,12 @@
 test_that("topology deviation plot returns a ggplot", {
-  
+
   object <- make_flexmix_plot_object()
-  
+
   p <- lot_plot_topology_deviation(
     object = object,
     group = "Example treatment"
   )
-  
+
   expect_s3_class(
     p,
     "ggplot"
@@ -15,20 +15,20 @@ test_that("topology deviation plot returns a ggplot", {
 
 
 test_that("topology deviation plot supports top-n filtering", {
-  
+
   object <- make_flexmix_plot_object()
-  
+
   p <- lot_plot_topology_deviation(
     object = object,
     group = "Example treatment",
     top_n = 1L
   )
-  
+
   expect_s3_class(
     p,
     "ggplot"
   )
-  
+
   expect_lte(
     max(
       table(
@@ -41,20 +41,20 @@ test_that("topology deviation plot supports top-n filtering", {
 
 
 test_that("topology deviation plot supports deviation filtering", {
-  
+
   object <- make_flexmix_plot_object()
-  
+
   p <- lot_plot_topology_deviation(
     object = object,
     group = "Example treatment",
     min_abs_deviation = 0.05
   )
-  
+
   expect_s3_class(
     p,
     "ggplot"
   )
-  
+
   expect_true(
     all(
       abs(
@@ -66,9 +66,9 @@ test_that("topology deviation plot supports deviation filtering", {
 
 
 test_that("topology deviation plot rejects invalid deviation thresholds", {
-  
+
   object <- make_flexmix_plot_object()
-  
+
   expect_error(
     lot_plot_topology_deviation(
       object = object,
@@ -80,16 +80,16 @@ test_that("topology deviation plot rejects invalid deviation thresholds", {
 
 
 test_that("topology deviation plot rejects missing FlexMix results", {
-  
+
   data(
     "lot_glucold_ots",
     package = "LongOmicsTraj"
   )
-  
+
   object <- lot_glucold_ots
-  
+
   lot_results(object)$flexmix_ots_distribution <- NULL
-  
+
   expect_error(
     lot_plot_topology_deviation(
       object = object

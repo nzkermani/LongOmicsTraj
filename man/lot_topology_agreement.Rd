@@ -54,14 +54,19 @@ smallest attainable p-value is 1 / (nperm + 1).
 }
 \examples{
 visits <- c("upper", "middle", "deep")
-metadata <- expand.grid(visit = visits, subject_id = c("p1", "p2"),
-                        group = c("a", "b"), stringsAsFactors = FALSE)
+metadata <- expand.grid(
+  visit = visits, subject_id = c("p1", "p2"),
+  group = c("a", "b"), stringsAsFactors = FALSE
+)
 metadata$sample_id <- paste0("s", seq_len(nrow(metadata)))
-expression <- rbind(increase = rep(c(0, 1, 2), 4),
-                    decrease = rep(c(2, 1, 0), 4),
-                    rebound = rep(c(1, 0, 1), 4))
+expression <- rbind(
+  increase = rep(c(0, 1, 2), 4),
+  decrease = rep(c(2, 1, 0), 4),
+  rebound = rep(c(1, 0, 1), 4)
+)
 colnames(expression) <- metadata$sample_id
 agreement <- lot_topology_agreement(expression, metadata, visits,
-                                     center = "none", nperm = 0L)
+  center = "none", nperm = 0L
+)
 agreement$agreement
 }

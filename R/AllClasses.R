@@ -14,7 +14,7 @@
 #' @slot history List recording processing steps.
 #'
 #' @importFrom methods setClass setGeneric setMethod setReplaceMethod
-#'   validObject setValidity
+#'   validObject setValidity show signature
 #' @importFrom MultiAssayExperiment MultiAssayExperiment
 #' @importFrom S4Vectors DataFrame
 #' @export

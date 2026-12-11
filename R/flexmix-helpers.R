@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .flexmix_normalise_options <- function(trajectory_source, model) {
   trajectory_source <- match.arg(trajectory_source, c("estimated", "mean"))

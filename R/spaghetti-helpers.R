@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .spaghetti_normalise_options <- function(object, assay_name, visits_vector, max_clusters = 3L) {
   if (!methods::is(object, "LongOmicsTraj")) {

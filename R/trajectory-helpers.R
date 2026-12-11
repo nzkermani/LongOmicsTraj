@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .trajectory_normalise_options <- function(summary = c("mean_se", "mean_ci", "mean"), facet_scales = c("free_y", "fixed")) {
   summary <- match.arg(summary)

@@ -2,7 +2,7 @@
 name: Submission checks
 on:
   push:
-    branches: [main, submission-review-fixes]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: devel
+          r-version: "4.6"
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

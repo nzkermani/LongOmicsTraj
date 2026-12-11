@@ -1,22 +1,22 @@
 make_flexmix_plot_object <- function() {
-  
+
   helper_environment <- environment()
-  
+
   utils::data(
     "lot_glucold_ots",
     package = "LongOmicsTraj",
     envir = helper_environment
   )
-  
+
   object <- get(
     "lot_glucold_ots",
     envir = helper_environment,
     inherits = FALSE
   )
-  
+
 
   group_name <- "Example treatment"
-  
+
   assignments <- data.frame(
     gene_id = c(
       "G1", "G2", "G3",
@@ -40,7 +40,7 @@ make_flexmix_plot_object <- function() {
     k = 2L,
     stringsAsFactors = FALSE
   )
-  
+
   cluster_trajectories <- data.frame(
     cluster = factor(
       rep(
@@ -84,7 +84,7 @@ make_flexmix_plot_object <- function() {
     k = 2L,
     stringsAsFactors = FALSE
   )
-  
+
   ots_distribution <- data.frame(
     cluster = factor(
       c(
@@ -111,7 +111,7 @@ make_flexmix_plot_object <- function() {
     ),
     stringsAsFactors = FALSE
   )
-  
+
   cluster_purity <- data.frame(
     cluster = factor(
       c(1, 2)
@@ -151,7 +151,7 @@ make_flexmix_plot_object <- function() {
     ),
     stringsAsFactors = FALSE
   )
-  
+
   trajectory_data <- expand.grid(
     gene_id = paste0(
       "G",
@@ -173,7 +173,7 @@ make_flexmix_plot_object <- function() {
     KEEP.OUT.ATTRS = FALSE,
     stringsAsFactors = FALSE
   )
-  
+
   trajectory_data <- trajectory_data[
     order(
       trajectory_data$gene_id,
@@ -182,12 +182,12 @@ make_flexmix_plot_object <- function() {
     ,
     drop = FALSE
   ]
-  
+
   trajectory_data$time <- rep(
     0:2,
     times = 6
   )
-  
+
   trajectory_data$mean_expression <- c(
     5.0, 5.0, 5.1,
     4.9, 5.0, 5.1,
@@ -196,7 +196,7 @@ make_flexmix_plot_object <- function() {
     7.2, 6.1, 5.1,
     5.1, 5.0, 4.9
   )
-  
+
   trajectory_data$clustering_value <- ave(
     trajectory_data$mean_expression,
     trajectory_data$gene_id,
@@ -206,7 +206,7 @@ make_flexmix_plot_object <- function() {
       )
     }
   )
-  
+
   trajectory_data$time_scaled <- rep(
     as.numeric(
       scale(
@@ -215,9 +215,9 @@ make_flexmix_plot_object <- function() {
     ),
     times = 6
   )
-  
+
   trajectory_data$n_samples <- NA_integer_
-  
+
   trajectory_data <- merge(
     trajectory_data,
     assignments[
@@ -232,7 +232,7 @@ make_flexmix_plot_object <- function() {
     all.x = TRUE,
     sort = FALSE
   )
-  
+
   model_comparison <- data.frame(
     k = 2:5,
     trajectory_source = "estimated",
@@ -306,38 +306,38 @@ make_flexmix_plot_object <- function() {
     acceptable = FALSE,
     stringsAsFactors = FALSE
   )
-  
+
   lot_results(object)$flexmix_gene_assignments <-
     S4Vectors::DataFrame(
       assignments
     )
-  
+
   lot_results(object)$flexmix_cluster_trajectories <-
     S4Vectors::DataFrame(
       cluster_trajectories
     )
-  
+
   lot_results(object)$flexmix_ots_distribution <-
     S4Vectors::DataFrame(
       ots_distribution
     )
-  
+
   lot_results(object)$flexmix_cluster_purity <-
     S4Vectors::DataFrame(
       cluster_purity
     )
-  
+
   lot_results(object)$flexmix_trajectory_data <-
     S4Vectors::DataFrame(
       trajectory_data
     )
-  
+
   lot_results(object)$flexmix_model_comparison <-
     S4Vectors::DataFrame(
       model_comparison
     )
-  
+
   lot_results(object)$flexmix_selected_k <- 4L
-  
+
   object
 }

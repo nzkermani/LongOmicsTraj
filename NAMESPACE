@@ -113,6 +113,8 @@ importFrom(methods,
   setMethod,
   setReplaceMethod,
   setValidity,
+  show,
+  signature,
   validObject
 )
 importFrom(rlang,

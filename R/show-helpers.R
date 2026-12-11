@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .show_normalise_options <- function(object) {
   mae <- lot_mae(object)

@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .polynomial_normalise_options <- function(object, assay, overwrite = FALSE) {
   experiments <- MultiAssayExperiment::experiments(

@@ -97,3 +97,24 @@ test_that("cluster diagnostics and spaghetti plots work from the public workflow
                                               "transcriptomics", visits),
                "No|not|found")
 })
+
+test_that("standalone VMM deltas retain expected signed changes", {
+  vmm <- data.frame(object_id = rep(c("a", "b"), each = 3),
+    object_type = "gene", group = "treated", estimator = "empirical",
+    visit = rep(c("v1", "v2", "v3"), 2), estimated_value = c(0, 1, 3, 3, 1, 0))
+  result <- compute_vmm_deltas(vmm, c("v1", "v2", "v3"))
+  expect_equal(result$delta_hat, c(1, 2, -2, -1))
+  expect_equal(result$transition_index, rep(1:2, 2))
+  expect_error(compute_vmm_deltas(vmm[, -1], c("v1", "v2")), "missing")
+  expect_error(compute_vmm_deltas(vmm, "v1"), "At least two")
+})
+
+test_that("consensus helper handles discordance and missing assignments", {
+  unanimous <- LongOmicsTraj:::.consensus_feature(c("up_down", "up_down"), 2L, "strict")
+  expect_identical(unanimous$consensus_topology, "up_down")
+  discordant <- LongOmicsTraj:::.consensus_feature(c("up_down", "down_up"), 2L, "strict")
+  expect_true(is.na(discordant$consensus_topology))
+  missing <- LongOmicsTraj:::.consensus_feature(c(NA_character_, ""), 2L, "majority")
+  expect_identical(missing$n_available, 0L)
+  expect_identical(missing$agreement_count, 0L)
+})

@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .lmm_normalise_options <- function(BPPARAM = NULL) {
   if (!requireNamespace("lme4", quietly = TRUE)) {

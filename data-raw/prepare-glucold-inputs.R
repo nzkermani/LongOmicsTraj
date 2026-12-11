@@ -30,13 +30,14 @@ prepare_glucold_inputs <- function(output_dir = tempdir(), cache_dir = tempdir()
     "placebo for the remaining 24 months of the study:ch1")
   patient_col <- "patient glucold study id:ch1"
   stopifnot(all(c(time_col, treatment_col, patient_col) %in% names(metadata)))
+  example_genes <- readLines("data-raw/glucold-example-features.txt")
   reference_expression <- utils::read.csv("inst/extdata/lot_glucold_expression.csv",
     row.names = 1L, check.names = FALSE)
   reference_clinical <- utils::read.csv("inst/extdata/lot_glucold_clinical.csv",
     colClasses = "character")
-  stopifnot(all(rownames(reference_expression) %in% rownames(expression)),
+  stopifnot(all(example_genes %in% rownames(expression)),
             all(reference_clinical$sample_id %in% colnames(expression)))
-  expression <- expression[rownames(reference_expression), reference_clinical$sample_id,
+  expression <- expression[example_genes, reference_clinical$sample_id,
                             drop = FALSE]
   metadata <- metadata[match(reference_clinical$sample_id, rownames(metadata)), , drop = FALSE]
   clinical <- data.frame(sample_id = rownames(metadata),

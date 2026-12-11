@@ -1,4 +1,4 @@
-# Internal stages for the clustering workflow.
+# Internal steps for this workflow.
 # Normalise options
 .summary_normalise_options <- function(object, top_n = 5L) {
   if (!methods::is(object, "LongOmicsTraj")) {
