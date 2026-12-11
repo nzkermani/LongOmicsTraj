@@ -64,10 +64,7 @@
 #'     )
 #'   )
 #'
-#' methods::slot(
-#'   example_object,
-#'   "results"
-#' ) <- example_results
+#' lot_results(example_object) <- example_results
 #'
 #' plot <- lot_plot_topology_deviation(
 #'   object = example_object,
@@ -76,24 +73,23 @@
 #'
 #' plot
 lot_plot_topology_deviation <- function(
-    object,
-    clusters = NULL,
-    group = NULL,
-    min_abs_deviation = 0,
-    top_n = NULL,
-    sort_topologies = TRUE
+  object,
+  clusters = NULL,
+  group = NULL,
+  min_abs_deviation = 0,
+  top_n = NULL,
+  sort_topologies = TRUE
 ) {
-  
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   if (
     !"flexmix_ots_distribution" %in%
-    names(object@results)
+      names(lot_results(object))
   ) {
     stop(
       "No FlexMix OTS distribution was found. ",
@@ -101,45 +97,44 @@ lot_plot_topology_deviation <- function(
       call. = FALSE
     )
   }
-  
+
   if (
     length(min_abs_deviation) != 1L ||
-    !is.numeric(min_abs_deviation) ||
-    is.na(min_abs_deviation) ||
-    !is.finite(min_abs_deviation) ||
-    min_abs_deviation < 0 ||
-    min_abs_deviation > 1
+      !is.numeric(min_abs_deviation) ||
+      is.na(min_abs_deviation) ||
+      !is.finite(min_abs_deviation) ||
+      min_abs_deviation < 0 ||
+      min_abs_deviation > 1
   ) {
     stop(
       "`min_abs_deviation` must be between 0 and 1.",
       call. = FALSE
     )
   }
-  
+
   if (!is.null(top_n)) {
-    
     if (
       length(top_n) != 1L ||
-      !is.numeric(top_n) ||
-      is.na(top_n) ||
-      top_n < 1L ||
-      top_n != as.integer(top_n)
+        !is.numeric(top_n) ||
+        is.na(top_n) ||
+        top_n < 1L ||
+        top_n != as.integer(top_n)
     ) {
       stop(
         "`top_n` must be one positive integer or `NULL`.",
         call. = FALSE
       )
     }
-    
+
     top_n <- as.integer(
       top_n
     )
   }
-  
+
   ots_distribution <- as.data.frame(
-    object@results$flexmix_ots_distribution
+    lot_results(object)$flexmix_ots_distribution
   )
-  
+
   required_columns <- c(
     "cluster",
     "group",
@@ -147,12 +142,12 @@ lot_plot_topology_deviation <- function(
     "n_genes",
     "proportion"
   )
-  
+
   missing_columns <- setdiff(
     required_columns,
     colnames(ots_distribution)
   )
-  
+
   if (length(missing_columns) > 0L) {
     stop(
       "FlexMix OTS results are missing: ",
@@ -163,25 +158,24 @@ lot_plot_topology_deviation <- function(
       call. = FALSE
     )
   }
-  
+
   available_groups <- unique(
     as.character(
       ots_distribution$group
     )
   )
-  
+
   if (is.null(group)) {
-    
     if (length(available_groups) != 1L) {
       stop(
         "Multiple groups are available. Select one using `group`.",
         call. = FALSE
       )
     }
-    
+
     group <- available_groups[[1L]]
   }
-  
+
   plot_data <- ots_distribution |>
     dplyr::filter(
       as.character(group) == .env$group
@@ -192,27 +186,26 @@ lot_plot_topology_deviation <- function(
         topology_label
       )
     )
-  
+
   if (!is.null(clusters)) {
-    
     requested_clusters <- as.character(
       clusters
     )
-    
+
     plot_data <- plot_data |>
       dplyr::filter(
         cluster %in%
           requested_clusters
       )
   }
-  
+
   if (nrow(plot_data) == 0L) {
     stop(
       "No OTS observations remained after filtering.",
       call. = FALSE
     )
   }
-  
+
   overall_distribution <- plot_data |>
     dplyr::group_by(
       topology_label
@@ -226,23 +219,23 @@ lot_plot_topology_deviation <- function(
     dplyr::mutate(
       overall_proportion =
         overall_count /
-        sum(overall_count)
+          sum(overall_count)
     )
-  
+
   all_clusters <- unique(
     plot_data$cluster
   )
-  
+
   all_topologies <- unique(
     plot_data$topology_label
   )
-  
+
   complete_grid <- expand.grid(
     cluster = all_clusters,
     topology_label = all_topologies,
     stringsAsFactors = FALSE
   )
-  
+
   plot_data <- complete_grid |>
     dplyr::left_join(
       plot_data |>
@@ -274,7 +267,7 @@ lot_plot_topology_deviation <- function(
     dplyr::mutate(
       deviation =
         proportion -
-        overall_proportion,
+          overall_proportion,
       direction = dplyr::if_else(
         deviation >= 0,
         "Enriched",
@@ -285,7 +278,7 @@ lot_plot_topology_deviation <- function(
       abs(deviation) >=
         min_abs_deviation
     )
-  
+
   if (!is.null(top_n)) {
     plot_data <- plot_data |>
       dplyr::group_by(
@@ -298,14 +291,14 @@ lot_plot_topology_deviation <- function(
       ) |>
       dplyr::ungroup()
   }
-  
+
   if (nrow(plot_data) == 0L) {
     stop(
       "No topology deviations passed the requested filter.",
       call. = FALSE
     )
   }
-  
+
   cluster_sizes <- ots_distribution |>
     dplyr::filter(
       as.character(group) == .env$group
@@ -330,15 +323,14 @@ lot_plot_topology_deviation <- function(
         n_features
       )
     )
-  
+
   plot_data <- plot_data |>
     dplyr::left_join(
       cluster_sizes,
       by = "cluster"
     )
-  
+
   if (isTRUE(sort_topologies)) {
-    
     plot_data <- plot_data |>
       dplyr::group_by(
         cluster
@@ -356,9 +348,7 @@ lot_plot_topology_deviation <- function(
         )
       ) |>
       dplyr::ungroup()
-    
   } else {
-    
     plot_data$topology_plot_label <- factor(
       plot_data$topology_label,
       levels = sort(
@@ -368,7 +358,7 @@ lot_plot_topology_deviation <- function(
       )
     )
   }
-  
+
   ggplot2::ggplot(
     plot_data,
     ggplot2::aes(

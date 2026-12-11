@@ -65,10 +65,7 @@
 #'     )
 #'   )
 #'
-#' methods::slot(
-#'   example_object,
-#'   "results"
-#' ) <- example_results
+#' lot_results(example_object) <- example_results
 #'
 #' plot <- lot_plot_cluster_trajectory_arms(
 #'   object = example_object,
@@ -77,61 +74,59 @@
 #'
 #' plot
 lot_plot_cluster_trajectory_arms <- function(
-    object,
-    clusters = NULL,
-    groups = NULL,
-    top_n = NULL,
-    min_proportion = 0,
-    show_counts = TRUE,
-    show_percent = TRUE,
-    scale_width = TRUE,
-    ncol = NULL
+  object,
+  clusters = NULL,
+  groups = NULL,
+  top_n = NULL,
+  min_proportion = 0,
+  show_counts = TRUE,
+  show_percent = TRUE,
+  scale_width = TRUE,
+  ncol = NULL
 ) {
-  
   # ---------------------------------------------------------------------------
   # Validate input
   # ---------------------------------------------------------------------------
-  
+
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   if (
     length(min_proportion) != 1L ||
-    is.na(min_proportion) ||
-    !is.numeric(min_proportion) ||
-    min_proportion < 0 ||
-    min_proportion > 1
+      is.na(min_proportion) ||
+      !is.numeric(min_proportion) ||
+      min_proportion < 0 ||
+      min_proportion > 1
   ) {
     stop(
       "`min_proportion` must be a number between 0 and 1.",
       call. = FALSE
     )
   }
-  
+
   if (!is.null(top_n)) {
-    
     if (
       length(top_n) != 1L ||
-      is.na(top_n) ||
-      !is.numeric(top_n) ||
-      top_n < 1L ||
-      top_n != as.integer(top_n)
+        is.na(top_n) ||
+        !is.numeric(top_n) ||
+        top_n < 1L ||
+        top_n != as.integer(top_n)
     ) {
       stop(
         "`top_n` must be one positive integer or `NULL`.",
         call. = FALSE
       )
     }
-    
+
     top_n <- as.integer(top_n)
   }
-  
+
   if (
-    is.null(object@results$cluster_ots_distribution)
+    is.null(lot_results(object)$cluster_ots_distribution)
   ) {
     stop(
       "No within-cluster OTS distribution was found. ",
@@ -140,18 +135,18 @@ lot_plot_cluster_trajectory_arms <- function(
       call. = FALSE
     )
   }
-  
+
   plot_data <- as.data.frame(
-    object@results$cluster_ots_distribution
+    lot_results(object)$cluster_ots_distribution
   )
-  
+
   if (nrow(plot_data) == 0L) {
     stop(
       "The within-cluster OTS distribution is empty.",
       call. = FALSE
     )
   }
-  
+
   required_columns <- c(
     "cluster_id",
     "group",
@@ -159,12 +154,12 @@ lot_plot_cluster_trajectory_arms <- function(
     "count",
     "proportion"
   )
-  
+
   missing_columns <- setdiff(
     required_columns,
     colnames(plot_data)
   )
-  
+
   if (length(missing_columns) > 0L) {
     stop(
       "Cluster OTS results are missing: ",
@@ -175,26 +170,25 @@ lot_plot_cluster_trajectory_arms <- function(
       call. = FALSE
     )
   }
-  
+
   # ---------------------------------------------------------------------------
   # Filter clusters
   # ---------------------------------------------------------------------------
-  
+
   available_clusters <- unique(
     as.character(plot_data$cluster_id)
   )
-  
+
   if (!is.null(clusters)) {
-    
     clusters <- unique(
       as.character(clusters)
     )
-    
+
     missing_clusters <- setdiff(
       clusters,
       available_clusters
     )
-    
+
     if (length(missing_clusters) > 0L) {
       warning(
         "These clusters were not found and will be omitted: ",
@@ -205,49 +199,48 @@ lot_plot_cluster_trajectory_arms <- function(
         call. = FALSE
       )
     }
-    
+
     clusters <- intersect(
       clusters,
       available_clusters
     )
-    
+
     if (length(clusters) == 0L) {
       stop(
         "None of the requested clusters were found.",
         call. = FALSE
       )
     }
-    
+
     plot_data <- plot_data |>
       dplyr::filter(
         .data$cluster_id %in% .env$clusters
       )
-    
+
     plot_data$cluster_id <- factor(
       plot_data$cluster_id,
       levels = clusters
     )
   }
-  
+
   # ---------------------------------------------------------------------------
   # Filter groups
   # ---------------------------------------------------------------------------
-  
+
   available_groups <- unique(
     as.character(plot_data$group)
   )
-  
+
   if (!is.null(groups)) {
-    
     groups <- unique(
       as.character(groups)
     )
-    
+
     missing_groups <- setdiff(
       groups,
       available_groups
     )
-    
+
     if (length(missing_groups) > 0L) {
       warning(
         "These groups were not found and will be omitted: ",
@@ -258,34 +251,34 @@ lot_plot_cluster_trajectory_arms <- function(
         call. = FALSE
       )
     }
-    
+
     groups <- intersect(
       groups,
       available_groups
     )
-    
+
     if (length(groups) == 0L) {
       stop(
         "None of the requested groups were found.",
         call. = FALSE
       )
     }
-    
+
     plot_data <- plot_data |>
       dplyr::filter(
         .data$group %in% .env$groups
       )
-    
+
     plot_data$group <- factor(
       plot_data$group,
       levels = groups
     )
   }
-  
+
   # ---------------------------------------------------------------------------
   # Apply minimum proportion and top-N filters
   # ---------------------------------------------------------------------------
-  
+
   plot_data <- plot_data |>
     dplyr::filter(
       !is.na(.data$cluster_id),
@@ -303,28 +296,28 @@ lot_plot_cluster_trajectory_arms <- function(
       .data$topology_label,
       .by_group = TRUE
     )
-  
+
   if (!is.null(top_n)) {
     plot_data <- plot_data |>
       dplyr::slice_head(
         n = top_n
       )
   }
-  
+
   plot_data <- plot_data |>
     dplyr::ungroup()
-  
+
   if (nrow(plot_data) == 0L) {
     stop(
       "No trajectory arms remained after filtering.",
       call. = FALSE
     )
   }
-  
+
   # ---------------------------------------------------------------------------
   # Create panel identifiers and arm positions
   # ---------------------------------------------------------------------------
-  
+
   plot_data <- plot_data |>
     dplyr::mutate(
       panel_id = paste(
@@ -355,15 +348,15 @@ lot_plot_cluster_trajectory_arms <- function(
       }
     ) |>
     dplyr::ungroup()
-  
+
   # ---------------------------------------------------------------------------
   # Build labels
   # ---------------------------------------------------------------------------
-  
+
   plot_data$arm_label <- as.character(
     plot_data$topology_label
   )
-  
+
   if (isTRUE(show_counts)) {
     plot_data$arm_label <- paste0(
       plot_data$arm_label,
@@ -372,7 +365,7 @@ lot_plot_cluster_trajectory_arms <- function(
       plot_data$count
     )
   }
-  
+
   if (isTRUE(show_percent)) {
     percentage_label <- paste0(
       round(
@@ -381,7 +374,7 @@ lot_plot_cluster_trajectory_arms <- function(
       ),
       "%"
     )
-    
+
     if (isTRUE(show_counts)) {
       plot_data$arm_label <- paste0(
         plot_data$arm_label,
@@ -397,21 +390,18 @@ lot_plot_cluster_trajectory_arms <- function(
       )
     }
   }
-  
+
   # ---------------------------------------------------------------------------
   # Calculate arrow width
   # ---------------------------------------------------------------------------
-  
+
   if (isTRUE(scale_width)) {
-    
     plot_data$arm_width <- 0.7 +
       5 * plot_data$proportion
-    
   } else {
-    
     plot_data$arm_width <- 1.4
   }
-  
+
   node_data <- plot_data |>
     dplyr::distinct(
       .data$panel_id,
@@ -422,13 +412,12 @@ lot_plot_cluster_trajectory_arms <- function(
       node_x = 0,
       node_y = 0
     )
-  
+
   # ---------------------------------------------------------------------------
   # Build plot
   # ---------------------------------------------------------------------------
-  
+
   ggplot2::ggplot() +
-    
     ggplot2::geom_segment(
       data = plot_data,
       ggplot2::aes(
@@ -448,7 +437,6 @@ lot_plot_cluster_trajectory_arms <- function(
         type = "closed"
       )
     ) +
-    
     ggplot2::geom_point(
       data = node_data,
       ggplot2::aes(
@@ -460,7 +448,6 @@ lot_plot_cluster_trajectory_arms <- function(
       fill = "grey20",
       colour = "grey20"
     ) +
-    
     ggplot2::geom_text(
       data = node_data,
       ggplot2::aes(
@@ -471,7 +458,6 @@ lot_plot_cluster_trajectory_arms <- function(
       fontface = "bold",
       size = 3.3
     ) +
-    
     ggplot2::geom_label(
       data = plot_data,
       ggplot2::aes(
@@ -484,21 +470,19 @@ lot_plot_cluster_trajectory_arms <- function(
       colour = "white",
       fontface = "bold",
       size = 3.1,
-      linewidth  = 0,
+      linewidth = 0,
       label.padding = grid::unit(
         0.16,
         "lines"
       ),
       show.legend = FALSE
     ) +
-    
     ggplot2::facet_wrap(
       facets = ggplot2::vars(
         .data$panel_id
       ),
       ncol = ncol
     ) +
-    
     ggplot2::scale_x_continuous(
       limits = c(
         -0.18,
@@ -509,7 +493,6 @@ lot_plot_cluster_trajectory_arms <- function(
         0
       )
     ) +
-    
     ggplot2::scale_y_continuous(
       limits = c(
         -1.3,
@@ -520,9 +503,7 @@ lot_plot_cluster_trajectory_arms <- function(
         0
       )
     ) +
-    
     ggplot2::scale_linewidth_identity() +
-    
     ggplot2::labs(
       title = "Trajectory arms within molecular-feature clusters",
       subtitle = paste0(
@@ -531,15 +512,12 @@ lot_plot_cluster_trajectory_arms <- function(
       ),
       colour = "Trajectory class"
     ) +
-    
     ggplot2::coord_cartesian(
       clip = "off"
     ) +
-    
     ggplot2::theme_void(
       base_size = 11
     ) +
-    
     ggplot2::theme(
       plot.title = ggplot2::element_text(
         face = "bold",

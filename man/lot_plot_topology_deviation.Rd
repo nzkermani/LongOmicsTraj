@@ -84,10 +84,7 @@ example_results$flexmix_ots_distribution <-
     )
   )
 
-methods::slot(
-  example_object,
-  "results"
-) <- example_results
+lot_results(example_object) <- example_results
 
 plot <- lot_plot_topology_deviation(
   object = example_object,

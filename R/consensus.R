@@ -63,45 +63,44 @@ methods::setMethod(
       "majority"
     )
   ) {
-    
     mode <- match.arg(
       mode
     )
-    
+
     if (
       length(min_agreement) != 1L ||
-      !is.numeric(min_agreement) ||
-      is.na(min_agreement) ||
-      !is.finite(min_agreement) ||
-      min_agreement < 1L ||
-      min_agreement != as.integer(min_agreement)
+        !is.numeric(min_agreement) ||
+        is.na(min_agreement) ||
+        !is.finite(min_agreement) ||
+        min_agreement < 1L ||
+        min_agreement != as.integer(min_agreement)
     ) {
       stop(
         "`min_agreement` must be one positive integer.",
         call. = FALSE
       )
     }
-    
+
     min_agreement <- as.integer(
       min_agreement
     )
-    
+
     df <- as.data.frame(
       x
     )
-    
+
     required_columns <- c(
       "object_id",
       "estimator",
       "group",
       "topology_label"
     )
-    
+
     missing_columns <- setdiff(
       required_columns,
       colnames(df)
     )
-    
+
     if (length(missing_columns) > 0L) {
       stop(
         "Input is missing required columns: ",
@@ -113,23 +112,22 @@ methods::setMethod(
         call. = FALSE
       )
     }
-    
+
     df <- df[
       !is.na(df$object_id) &
         !is.na(df$estimator) &
         !is.na(df$group) &
-        !is.na(df$topology_label),
-      ,
+        !is.na(df$topology_label), ,
       drop = FALSE
     ]
-    
+
     if (nrow(df) == 0L) {
       stop(
         "No complete OTS assignments were available.",
         call. = FALSE
       )
     }
-    
+
     df_collapsed <- df |>
       dplyr::group_by(
         .data$object_id,
@@ -142,17 +140,14 @@ methods::setMethod(
         ),
         .groups = "drop"
       )
-    
+
     wide <- df_collapsed |>
       tidyr::pivot_wider(
-        names_from = c(
-          .data$estimator,
-          .data$group
-        ),
-        values_from = .data$topology_label,
+        names_from = c("estimator", "group"),
+        values_from = "topology_label",
         names_sep = "__"
       )
-    
+
     topology_matrix <- wide[
       ,
       setdiff(
@@ -161,33 +156,31 @@ methods::setMethod(
       ),
       drop = FALSE
     ]
-    
+
     consensus_result <- lapply(
       seq_len(
         nrow(topology_matrix)
       ),
       function(row_index) {
-        
         values <- as.character(
           unlist(
             topology_matrix[
-              row_index,
-              ,
+              row_index, ,
               drop = FALSE
             ],
             use.names = FALSE
           )
         )
-        
+
         values <- values[
           !is.na(values) &
             nzchar(values)
         ]
-        
+
         n_available <- length(
           values
         )
-        
+
         if (n_available == 0L) {
           return(
             list(
@@ -197,11 +190,11 @@ methods::setMethod(
             )
           )
         }
-        
+
         frequency_table <- table(
           values
         )
-        
+
         dominant_topology <- names(
           frequency_table
         )[
@@ -209,33 +202,30 @@ methods::setMethod(
             frequency_table
           )
         ]
-        
+
         agreement_count <- as.integer(
           max(
             frequency_table
           )
         )
-        
+
         consensus_topology <- if (mode == "strict") {
-          
           if (
             length(frequency_table) == 1L &&
-            n_available >= min_agreement
+              n_available >= min_agreement
           ) {
             dominant_topology
           } else {
             NA_character_
           }
-          
         } else {
-          
           if (agreement_count >= min_agreement) {
             dominant_topology
           } else {
             NA_character_
           }
         }
-        
+
         list(
           consensus_topology = consensus_topology,
           agreement_count = agreement_count,
@@ -243,7 +233,7 @@ methods::setMethod(
         )
       }
     )
-    
+
     result <- data.frame(
       object_id = as.character(
         wide$object_id
@@ -271,7 +261,7 @@ methods::setMethod(
       ),
       stringsAsFactors = FALSE
     )
-    
+
     S4Vectors::DataFrame(
       result
     )

@@ -60,12 +60,11 @@ methods::setMethod(
     ...,
     .names = NULL
   ) {
-    
     objects <- c(
       list(object),
       list(...)
     )
-    
+
     valid_objects <- vapply(
       objects,
       function(current_object) {
@@ -76,54 +75,51 @@ methods::setMethod(
       },
       logical(1)
     )
-    
+
     if (!all(valid_objects)) {
       stop(
         "All inputs must be `LongOmicsTraj` objects.",
         call. = FALSE
       )
     }
-    
+
     if (length(objects) < 2L) {
       stop(
         "Provide at least two `LongOmicsTraj` objects.",
         call. = FALSE
       )
     }
-    
+
     if (is.null(.names)) {
       .names <- paste0(
         "estimator_",
         seq_along(objects)
       )
     }
-    
+
     if (
       !is.character(.names) ||
-      length(.names) != length(objects) ||
-      anyNA(.names) ||
-      any(!nzchar(.names))
+        length(.names) != length(objects) ||
+        anyNA(.names) ||
+        any(!nzchar(.names))
     ) {
       stop(
         "`.names` must contain one non-empty label for each object.",
         call. = FALSE
       )
     }
-    
+
     if (anyDuplicated(.names)) {
       stop(
         "`.names` must contain unique estimator labels.",
         call. = FALSE
       )
     }
-    
+
     ots_list <- Map(
       function(current_object, estimator_name) {
-        
-        ots_data <- as.data.frame(
-          lot_ots(current_object)
-        )
-        
+        ots_data <- lot_ots(current_object)
+
         if (nrow(ots_data) == 0L) {
           stop(
             "Each object must contain OTS assignments. ",
@@ -131,18 +127,18 @@ methods::setMethod(
             call. = FALSE
           )
         }
-        
+
         required_columns <- c(
           "object_id",
           "group",
           "topology_label"
         )
-        
+
         missing_columns <- setdiff(
           required_columns,
           colnames(ots_data)
         )
-        
+
         if (length(missing_columns) > 0L) {
           stop(
             "OTS results are missing required columns: ",
@@ -153,22 +149,22 @@ methods::setMethod(
             call. = FALSE
           )
         }
-        
+
         ots_data$estimator <- estimator_name
-        
+
         ots_data
       },
       objects,
       .names
     )
-    
+
     combined <- do.call(
       rbind,
       ots_list
     )
-    
+
     rownames(combined) <- NULL
-    
+
     S4Vectors::DataFrame(
       combined
     )

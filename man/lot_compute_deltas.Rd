@@ -107,6 +107,6 @@ centred <- lot_compute_deltas(
   center = "median"
 )
 
-as.data.frame(centred@results$visit_centring)
+as.data.frame(lot_results(centred)$visit_centring)
 
 }

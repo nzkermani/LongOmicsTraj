@@ -122,12 +122,12 @@ test_that("cluster topology plot rejects missing FlexMix results", {
   
   flexmix_result_names <- grep(
     "^flexmix_",
-    names(object@results),
+    names(lot_results(object)),
     value = TRUE
   )
   
   for (result_name in flexmix_result_names) {
-    object@results[[result_name]] <- NULL
+    lot_results(object)[[result_name]] <- NULL
   }
   
   expect_error(

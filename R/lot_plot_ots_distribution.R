@@ -23,42 +23,41 @@
 #'
 #' plot
 lot_plot_ots_distribution <- function(
-    object,
-    estimator = NULL,
-    type = c(
-      "proportion",
-      "count"
-    ),
-    palette = "Set3"
+  object,
+  estimator = NULL,
+  type = c(
+    "proportion",
+    "count"
+  ),
+  palette = "Set3"
 ) {
-  
   type <- match.arg(
     type
   )
-  
+
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   if (
     !is.character(palette) ||
-    length(palette) != 1L ||
-    is.na(palette) ||
-    !nzchar(palette)
+      length(palette) != 1L ||
+      is.na(palette) ||
+      !nzchar(palette)
   ) {
     stop(
       "`palette` must be one non-empty character string.",
       call. = FALSE
     )
   }
-  
+
   ots_data <- as.data.frame(
-    object@ots
+    lot_ots(object)
   )
-  
+
   if (nrow(ots_data) == 0L) {
     stop(
       "No OTS results are stored in `object`. ",
@@ -66,18 +65,18 @@ lot_plot_ots_distribution <- function(
       call. = FALSE
     )
   }
-  
+
   required_columns <- c(
     "object_id",
     "group",
     "topology_label"
   )
-  
+
   missing_columns <- setdiff(
     required_columns,
     colnames(ots_data)
   )
-  
+
   if (length(missing_columns) > 0L) {
     stop(
       "The OTS results are missing: ",
@@ -88,16 +87,15 @@ lot_plot_ots_distribution <- function(
       call. = FALSE
     )
   }
-  
+
   if (!is.null(estimator)) {
-    
     if (!"estimator" %in% colnames(ots_data)) {
       stop(
         "The OTS results do not contain an `estimator` column.",
         call. = FALSE
       )
     }
-    
+
     available_estimators <- sort(
       unique(
         as.character(
@@ -107,11 +105,11 @@ lot_plot_ots_distribution <- function(
         )
       )
     )
-    
+
     available_estimators <- available_estimators[
       nzchar(available_estimators)
     ]
-    
+
     if (!estimator %in% available_estimators) {
       stop(
         "Estimator `",
@@ -124,37 +122,34 @@ lot_plot_ots_distribution <- function(
         call. = FALSE
       )
     }
-    
+
     ots_data <- ots_data[
-      as.character(ots_data$estimator) == estimator,
-      ,
+      as.character(ots_data$estimator) == estimator, ,
       drop = FALSE
     ]
   }
-  
+
   ots_data <- ots_data[
     !is.na(ots_data$group) &
-      !is.na(ots_data$topology_label),
-    ,
+      !is.na(ots_data$topology_label), ,
     drop = FALSE
   ]
-  
+
   if (nrow(ots_data) == 0L) {
     stop(
       "No complete OTS results were available for plotting.",
       call. = FALSE
     )
   }
-  
+
   plot_data <- ots_data |>
     dplyr::count(
       .data$group,
       .data$topology_label,
       name = "count"
     )
-  
+
   if (type == "proportion") {
-    
     plot_data <- plot_data |>
       dplyr::group_by(
         .data$group
@@ -164,7 +159,7 @@ lot_plot_ots_distribution <- function(
           sum(.data$count)
       ) |>
       dplyr::ungroup()
-    
+
     y_scale <- ggplot2::scale_y_continuous(
       labels = scales::percent_format(),
       expand = ggplot2::expansion(
@@ -174,13 +169,11 @@ lot_plot_ots_distribution <- function(
         )
       )
     )
-    
+
     y_label <- "Proportion of molecular features"
-    
   } else {
-    
     plot_data$value <- plot_data$count
-    
+
     y_scale <- ggplot2::scale_y_continuous(
       expand = ggplot2::expansion(
         mult = c(
@@ -189,10 +182,10 @@ lot_plot_ots_distribution <- function(
         )
       )
     )
-    
+
     y_label <- "Number of molecular features"
   }
-  
+
   ggplot2::ggplot(
     plot_data,
     ggplot2::aes(

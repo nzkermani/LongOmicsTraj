@@ -126,6 +126,9 @@ mixed-effects models, generalised additive models and maSigPro-style
 polynomial regression.
 }
 \examples{
+# These multi-feature model examples are excluded from routine checks
+# because fitting all GLUCOLD features can be slow on build machines.
+# Run them explicitly with example(..., run.donttest = TRUE).
 \donttest{
 data("lot_glucold")
 
@@ -140,7 +143,7 @@ lot_empirical <- lot_glucold
 
 ## Extract the transcriptomics experiment
 experiments <- MultiAssayExperiment::experiments(
-  lot_empirical@mae
+  lot_mae(lot_empirical)
 )
 
 se <- experiments[["transcriptomics"]]
@@ -173,7 +176,7 @@ SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
 
 experiments[["transcriptomics"]] <- se
 
-lot_empirical@mae <- MultiAssayExperiment::MultiAssayExperiment(
+lot_mae(lot_empirical) <- MultiAssayExperiment::MultiAssayExperiment(
   experiments = experiments
 )
 
@@ -191,23 +194,25 @@ lot_empirical <- lot_from_empirical(
 
 ## Inspect the Visit Mean Matrix
 utils::head(
-  as.data.frame(lot_empirical@vmm)
+  as.data.frame(lot_vmm(lot_empirical))
 )
 
 stopifnot(
-  nrow(lot_empirical@vmm) == 852L,
+  nrow(lot_vmm(lot_empirical)) == 852L,
   all(
     unique(
       as.character(
-        lot_empirical@vmm$estimator
+        lot_vmm(lot_empirical)$estimator
       )
     ) == "empirical"
   )
 )
 }
+# These multi-feature model examples are excluded from routine checks
+# because fitting all GLUCOLD features can be slow on build machines.
+# Run them explicitly with example(..., run.donttest = TRUE).
 \donttest{
 if (requireNamespace("mgcv", quietly = TRUE)) {
-
   data("lot_glucold")
 
   visits <- c(
@@ -221,7 +226,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 
   ## Extract the transcriptomics experiment
   experiments <- MultiAssayExperiment::experiments(
-    lot_gam@mae
+    lot_mae(lot_gam)
   )
 
   se <- experiments[["transcriptomics"]]
@@ -266,7 +271,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 
   experiments[["transcriptomics"]] <- se
 
-  lot_gam@mae <- MultiAssayExperiment::MultiAssayExperiment(
+  lot_mae(lot_gam) <- MultiAssayExperiment::MultiAssayExperiment(
     experiments = experiments
   )
 
@@ -276,16 +281,16 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
     assay = "transcriptomics",
     formula_fixed =
       y ~
-      group +
-      mgcv::s(
-        time,
-        by = group,
-        k = 3
-      ) +
-      mgcv::s(
-        subject_id,
-        bs = "re"
-      ),
+        group +
+        mgcv::s(
+          time,
+          by = group,
+          k = 3
+        ) +
+        mgcv::s(
+          subject_id,
+          bs = "re"
+        ),
     group_col = "group",
     visit_col = "visit",
     subject_col = "subject_id",
@@ -296,24 +301,27 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 
   ## Inspect the Visit Mean Matrix
   utils::head(
-    as.data.frame(lot_gam@vmm)
+    as.data.frame(lot_vmm(lot_gam))
   )
 
   stopifnot(
-    nrow(lot_gam@vmm) == 852L,
+    nrow(lot_vmm(lot_gam)) == 852L,
     all(
       unique(
-        as.character(lot_gam@vmm$estimator)
+        as.character(lot_vmm(lot_gam)$estimator)
       ) == "gam"
     )
   )
 }
 }
+# These multi-feature model examples are excluded from routine checks
+# because fitting all GLUCOLD features can be slow on build machines.
+# Run them explicitly with example(..., run.donttest = TRUE).
 \donttest{
 if (
   requireNamespace("lme4", quietly = TRUE) &&
-  requireNamespace("emmeans", quietly = TRUE) &&
-  requireNamespace("BiocParallel", quietly = TRUE)
+    requireNamespace("emmeans", quietly = TRUE) &&
+    requireNamespace("BiocParallel", quietly = TRUE)
 ) {
   data(lot_glucold)
 
@@ -333,6 +341,9 @@ if (
   lot_lmm
 }
 }
+# These multi-feature model examples are excluded from routine checks
+# because fitting all GLUCOLD features can be slow on build machines.
+# Run them explicitly with example(..., run.donttest = TRUE).
 \donttest{
 data("lot_glucold")
 
@@ -347,7 +358,7 @@ lot_masigpro <- lot_glucold
 
 ## Extract the transcriptomics experiment
 experiments <- MultiAssayExperiment::experiments(
-  lot_masigpro@mae
+  lot_mae(lot_masigpro)
 )
 
 se <- experiments[["transcriptomics"]]
@@ -383,7 +394,7 @@ SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
 
 experiments[["transcriptomics"]] <- se
 
-lot_masigpro@mae <- MultiAssayExperiment::MultiAssayExperiment(
+lot_mae(lot_masigpro) <- MultiAssayExperiment::MultiAssayExperiment(
   experiments = experiments
 )
 
@@ -403,7 +414,7 @@ lot_masigpro <- lot_from_masigpro(
 
 ## Inspect the Visit Mean Matrix
 utils::head(
-  as.data.frame(lot_masigpro@vmm)
+  as.data.frame(lot_vmm(lot_masigpro))
 )
 }
 data("lot_glucold")

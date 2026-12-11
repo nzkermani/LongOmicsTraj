@@ -88,7 +88,7 @@ test_that("topology deviation plot rejects missing FlexMix results", {
   
   object <- lot_glucold_ots
   
-  object@results$flexmix_ots_distribution <- NULL
+  lot_results(object)$flexmix_ots_distribution <- NULL
   
   expect_error(
     lot_plot_topology_deviation(

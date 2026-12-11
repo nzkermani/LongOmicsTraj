@@ -6,7 +6,7 @@ test_that("functions fail correctly", {
   )
   
   experiments <- MultiAssayExperiment::experiments(
-    lot_glucold@mae
+    lot_mae(lot_glucold)
   )
   
   first_experiment <- experiments[[1L]]

@@ -62,7 +62,7 @@ test_that("lot_create aligns shuffled metadata", {
   )
   
   se <- MultiAssayExperiment::experiments(
-    object@mae
+    lot_mae(object)
   )[["transcriptomics"]]
   
   stored_metadata <- as.data.frame(

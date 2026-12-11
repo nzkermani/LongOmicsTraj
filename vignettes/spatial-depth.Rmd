@@ -180,7 +180,7 @@ Always look at the offsets that were removed. The shared shift is kept; only
 H2's upper-to-deep offset is large:
 
 ```{r offsets}
-off <- as.data.frame(lot@results$visit_centring)
+off <- as.data.frame(lot_results(lot)$visit_centring)
 off[order(-abs(off$offset)), ][1:4, ]
 ```
 

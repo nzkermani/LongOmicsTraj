@@ -220,9 +220,10 @@ lot_plot_cluster_topology()
 Install the development version from GitHub:
 
 ```r
-remotes::install_github(
-  "nzkermani/LongOmicsTraj"
-)
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("nzkermani/LongOmicsTraj")
+# After Bioconductor acceptance: BiocManager::install("LongOmicsTraj")
 ```
 
 ## Example data

@@ -1,5 +1,8 @@
 #' @rdname lot_trajectory_estimators
 #' @examples
+#' # These multi-feature model examples are excluded from routine checks
+#' # because fitting all GLUCOLD features can be slow on build machines.
+#' # Run them explicitly with example(..., run.donttest = TRUE).
 #' \donttest{
 #' data("lot_glucold")
 #'
@@ -14,7 +17,7 @@
 #'
 #' ## Extract the transcriptomics experiment
 #' experiments <- MultiAssayExperiment::experiments(
-#'   lot_empirical@mae
+#'   lot_mae(lot_empirical)
 #' )
 #'
 #' se <- experiments[["transcriptomics"]]
@@ -47,7 +50,7 @@
 #'
 #' experiments[["transcriptomics"]] <- se
 #'
-#' lot_empirical@mae <- MultiAssayExperiment::MultiAssayExperiment(
+#' lot_mae(lot_empirical) <- MultiAssayExperiment::MultiAssayExperiment(
 #'   experiments = experiments
 #' )
 #'
@@ -65,15 +68,15 @@
 #'
 #' ## Inspect the Visit Mean Matrix
 #' utils::head(
-#'   as.data.frame(lot_empirical@vmm)
+#'   as.data.frame(lot_vmm(lot_empirical))
 #' )
 #'
 #' stopifnot(
-#'   nrow(lot_empirical@vmm) == 852L,
+#'   nrow(lot_vmm(lot_empirical)) == 852L,
 #'   all(
 #'     unique(
 #'       as.character(
-#'         lot_empirical@vmm$estimator
+#'         lot_vmm(lot_empirical)$estimator
 #'       )
 #'     ) == "empirical"
 #'   )
@@ -86,35 +89,34 @@ setMethod(
   function(
     object,
     assay,
-    visits,               
+    visits,
     group_col = "group",
     visit_col = "visit",
     estimator = "empirical",
     overwrite = FALSE,
     verbose = TRUE
   ) {
-
-    if (!assay %in% names(MultiAssayExperiment::experiments(object@mae))) {
-      stop("Assay not found in object@mae: ", assay, call. = FALSE)
+    if (!assay %in% names(MultiAssayExperiment::experiments(lot_mae(object)))) {
+      stop("Assay not found in lot_mae(object): ", assay, call. = FALSE)
     }
 
-    if (nrow(object@vmm) > 0 && !overwrite) {
+    if (nrow(lot_vmm(object)) > 0 && !overwrite) {
       stop("VMM already exists. Use overwrite = TRUE to replace.", call. = FALSE)
     }
 
-    se <- MultiAssayExperiment::experiments(object@mae)[[assay]]
+    se <- MultiAssayExperiment::experiments(lot_mae(object))[[assay]]
     mat <- SummarizedExperiment::assay(se)
-    meta <- as.data.frame(SummarizedExperiment::colData(se))
+    meta <- SummarizedExperiment::colData(se)
 
     required_meta <- c(group_col, visit_col)
     # ------------------------------------------------------------
     # Correct validation
     # ------------------------------------------------------------
-    
+
     required_cols <- c("sample_id", "subject_id", "visit")
-    
+
     missing_cols <- setdiff(required_cols, colnames(meta))
-    
+
     if (length(missing_cols) > 0) {
       stop(
         "colData is missing required columns: ",
@@ -122,9 +124,9 @@ setMethod(
         call. = FALSE
       )
     }
-    
+
     missing_visits <- setdiff(visits, unique(meta$visit))
-    
+
     if (length(missing_visits) > 0) {
       stop(
         "These visits are not present in colData$visit: ",
@@ -157,11 +159,11 @@ setMethod(
     # ------------------------------------------------------------
     # Correct validation
     # ------------------------------------------------------------
-    
+
     required_cols <- c("sample_id", "subject_id", "visit")
-    
+
     missing_cols <- setdiff(required_cols, colnames(meta))
-    
+
     if (length(missing_cols) > 0) {
       stop(
         "colData is missing required columns: ",
@@ -169,9 +171,9 @@ setMethod(
         call. = FALSE
       )
     }
-    
+
     missing_visits <- setdiff(visits, unique(meta$visit))
-    
+
     if (length(missing_visits) > 0) {
       stop(
         "These visits are not present in colData$visit: ",
@@ -227,15 +229,15 @@ setMethod(
       do.call(rbind, out_list)
     )
 
-    if (overwrite || nrow(object@vmm) == 0) {
-      object@vmm <- vmm_new
+    if (overwrite || nrow(lot_vmm(object)) == 0) {
+      lot_vmm(object) <- vmm_new
     } else {
-      object@vmm <- S4Vectors::DataFrame(
-        rbind(as.data.frame(object@vmm), as.data.frame(vmm_new))
+      lot_vmm(object) <- S4Vectors::DataFrame(
+        rbind(lot_vmm(object), vmm_new)
       )
     }
 
-    object@settings[[paste0("empirical_", assay)]] <- list(
+    lot_settings(object)[[paste0("empirical_", assay)]] <- list(
       assay = assay,
       estimator = estimator,
       visits = visits,
@@ -244,8 +246,8 @@ setMethod(
       time = Sys.time()
     )
 
-    object@history <- c(
-      object@history,
+    lot_history(object) <- c(
+      lot_history(object),
       list(
         list(
           step = "lot_from_empirical",

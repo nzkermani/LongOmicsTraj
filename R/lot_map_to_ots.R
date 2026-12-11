@@ -13,10 +13,9 @@
 #'
 #' @keywords internal
 .compute_ots <- function(
-    deltas,
-    thresholds
+  deltas,
+  thresholds
 ) {
-  
   required_deltas <- c(
     "object_id",
     "object_type",
@@ -29,23 +28,23 @@
     "transition",
     "delta_hat"
   )
-  
+
   required_thresholds <- c(
     "object_id",
     "assay",
     "delta_g"
   )
-  
+
   missing_deltas <- setdiff(
     required_deltas,
     colnames(deltas)
   )
-  
+
   missing_thresholds <- setdiff(
     required_thresholds,
     colnames(thresholds)
   )
-  
+
   if (length(missing_deltas) > 0L) {
     stop(
       "`deltas` is missing required columns: ",
@@ -56,7 +55,7 @@
       call. = FALSE
     )
   }
-  
+
   if (length(missing_thresholds) > 0L) {
     stop(
       "`thresholds` is missing required columns: ",
@@ -67,15 +66,15 @@
       call. = FALSE
     )
   }
-  
+
   d <- data.table::as.data.table(
     as.data.frame(deltas)
   )
-  
+
   t <- data.table::as.data.table(
     as.data.frame(thresholds)
   )
-  
+
   t <- t[
     ,
     .(
@@ -84,7 +83,7 @@
       delta_g
     )
   ]
-  
+
   data.table::setkeyv(
     d,
     c(
@@ -92,7 +91,7 @@
       "assay"
     )
   )
-  
+
   data.table::setkeyv(
     t,
     c(
@@ -100,17 +99,16 @@
       "assay"
     )
   )
-  
+
   d <- t[d]
-  
+
   if (anyNA(d$delta_g)) {
-    
     missing_ids <- unique(
       d$object_id[
         is.na(d$delta_g)
       ]
     )
-    
+
     stop(
       "Missing thresholds for objects: ",
       paste(
@@ -123,22 +121,22 @@
       call. = FALSE
     )
   }
-  
+
   d[
     ,
     state := "flat"
   ]
-  
+
   d[
     delta_hat > delta_g,
     state := "up"
   ]
-  
+
   d[
     delta_hat < -delta_g,
     state := "down"
   ]
-  
+
   data.table::setorderv(
     d,
     c(
@@ -150,7 +148,7 @@
       "transition_index"
     )
   )
-  
+
   ots_dt <- d[
     ,
     .(
@@ -168,7 +166,7 @@
       estimator
     )
   ]
-  
+
   S4Vectors::DataFrame(
     as.data.frame(ots_dt)
   )
@@ -220,42 +218,41 @@ methods::setMethod(
     overwrite = FALSE,
     ...
   ) {
-    
     if (
-      nrow(object@ots) > 0L &&
-      !isTRUE(overwrite)
+      nrow(lot_ots(object)) > 0L &&
+        !isTRUE(overwrite)
     ) {
       message(
         "OTS labels already exist. ",
         "Use `overwrite = TRUE` to recompute."
       )
-      
+
       return(object)
     }
-    
-    if (nrow(object@deltas) == 0L) {
+
+    if (nrow(lot_deltas(object)) == 0L) {
       stop(
         "No deltas found. Run `lot_compute_deltas()` before ",
         "`lot_map_to_ots()`.",
         call. = FALSE
       )
     }
-    
-    if (nrow(object@thresholds) == 0L) {
+
+    if (nrow(lot_thresholds(object)) == 0L) {
       stop(
         "No thresholds found. Run `lot_compute_thresholds()` before ",
         "`lot_map_to_ots()`.",
         call. = FALSE
       )
     }
-    
-    object@ots <- .compute_ots(
-      deltas = object@deltas,
-      thresholds = object@thresholds
+
+    lot_ots(object) <- .compute_ots(
+      deltas = lot_deltas(object),
+      thresholds = lot_thresholds(object)
     )
-    
-    object@history <- c(
-      object@history,
+
+    lot_history(object) <- c(
+      lot_history(object),
       list(
         list(
           step = "lot_map_to_ots",
@@ -264,11 +261,11 @@ methods::setMethod(
         )
       )
     )
-    
+
     methods::validObject(
       object
     )
-    
+
     object
   }
 )

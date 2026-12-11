@@ -64,7 +64,7 @@ test_that("cluster selection plot rejects missing FlexMix results", {
   
   object <- lot_glucold_ots
   
-  object@results$flexmix_model_comparison <- NULL
+  lot_results(object)$flexmix_model_comparison <- NULL
   
   expect_error(
     lot_plot_cluster_selection(

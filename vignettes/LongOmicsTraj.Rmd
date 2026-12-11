@@ -1,11 +1,9 @@
 ---
 title: "Introduction to LongOmicsTraj"
-author: "Jenny"
-date: "`r Sys.Date()`"
-output: 
+author: "Nazanin Zounemat-Kermani"
+output:
   BiocStyle::html_document:
     toc: true
-    toc_float: true
 vignette: >
   %\VignetteIndexEntry{Introduction to LongOmicsTraj}
   %\VignetteEngine{knitr::rmarkdown}
@@ -13,20 +11,129 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk $set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(LongOmicsTraj)
 ```
 
 # Introduction
 
-Welcome to `LongOmicsTraj`. This package is designed to cluster and monitor long time-series MultiAssayExperiment omics structures.
+Short longitudinal omics studies often measure a molecular feature at only
+three to five visits. The direction of each adjacent change can distinguish
+sustained suppression from suppression followed by rebound. LongOmicsTraj
+represents those changes using an Ordinal Trajectory State (OTS), such as
+`down_flat` or `down_up`. Users can retrieve features satisfying combinations
+of OTS across treatment arms and examine the distribution of OTS within clusters.
 
-## Quick Start Example
+The package separates visit-level estimation from symbolic representation.
+It provides empirical means, mixed-effects, generalised additive and polynomial
+regression estimators, and accepts visit-level estimates in its Visit Mean
+Matrix (VMM). Thresholds classify each adjacent change as up, down or flat.
+The resulting labels describe the direction and order of change. Their
+interpretation depends on the upstream model, visit order, measurement scale
+and threshold. A flat state means that the estimated change falls within the
+chosen threshold. Statistical significance and biological equivalence require
+separate assessment.
+
+## Choosing among related packages
+
+The [CRAN Time Series task view](https://CRAN.R-project.org/view=TimeSeries)
+organises packages for temporal infrastructure, forecasting, dependence,
+smoothing and other time-series problems. The
+[CRAN Cluster task view](https://CRAN.R-project.org/view=Cluster) covers
+clustering and finite mixture models. Bioconductor provides further tools
+under [TimeCourse](https://bioconductor.org/packages/release/BiocViews.html#___TimeCourse),
+[Clustering](https://bioconductor.org/packages/release/BiocViews.html#___Clustering)
+and [NetworkInference](https://bioconductor.org/packages/release/BiocViews.html#___NetworkInference).
+These resources address overlapping stages of an analysis. The table gives
+examples and explains where OTS can be used alongside them.
+
+| Analysis goal | Packages to consider | Relationship to LongOmicsTraj |
+|---|---|---|
+| Time-series storage, indexing and forecasting | `zoo`, `xts`, `forecast`, listed in the CRAN Time Series task view | Consider these when time indexing or forecasting is the main objective. LongOmicsTraj encodes changes between ordered observed visits and supports cross-arm OTS queries. |
+| Model longitudinal effects and smooth trajectories | `nlme`, `lme4`, `mgcv` | These fit models with covariates, correlation or smooth terms. LongOmicsTraj can encode their visit-level estimates. Model specification and inferential checks remain part of the estimation stage. |
+| Group similar numerical trajectories | `cluster`, `flexmix`, `dtwclust`, covered by the CRAN Cluster task view | Use these for distance-based, mixture-based or time-warped clustering. LongOmicsTraj includes k-means/PAM and FlexMix workflows and measures the OTS composition and dominant-state purity of clusters. |
+| Find time-dependent expression differences | Bioconductor `maSigPro` | maSigPro uses regression to identify expression-profile differences. LongOmicsTraj's polynomial estimator uses a maSigPro-style formulation and encodes adjacent fitted changes. It does not reproduce the complete maSigPro selection workflow. |
+| Cluster omics temporal profiles | Bioconductor `TCseq`, `Mfuzz` | TCseq supports time-course analysis and clustering. Mfuzz implements soft c-means clustering. OTS can supplement a numerical clustering analysis by describing directional heterogeneity within a cluster. |
+| Infer gene regulatory relationships | Bioconductor `GENIE3` | GENIE3 infers regulatory networks from expression data. LongOmicsTraj groups and queries temporal states. Its OTS labels describe trajectories, and do not estimate regulatory edges. |
+
+For clustering, the choice of distance, scaling and model determines which
+profiles are considered similar. Dynamic time warping is appropriate when
+alignment across time is part of the question. OTS preserve the specified
+visit sequence, which is useful when a response at a particular clinical visit
+matters. OTS discard within-state amplitude differences, so numerical
+trajectories should also be inspected. Threshold sensitivity can change state
+assignments, particularly for changes near a boundary.
+
+Package descriptions and methods are documented by
+[maSigPro](https://bioconductor.org/packages/maSigPro),
+[TCseq](https://bioconductor.org/packages/TCseq),
+[Mfuzz](https://bioconductor.org/packages/Mfuzz),
+[GENIE3](https://bioconductor.org/packages/GENIE3),
+[flexmix](https://CRAN.R-project.org/package=flexmix) and
+[dtwclust](https://CRAN.R-project.org/package=dtwclust).
+
+# Installation
+
+During submission, install the development package from its source repository.
+After Bioconductor acceptance, it can be installed using BiocManager.
+The following commands are shown for installation and are not executed when
+building this vignette.
 
 ```r
-# Code implementation demo goes here
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("nzkermani/LongOmicsTraj")
+# After acceptance: BiocManager::install("LongOmicsTraj")
 ```
-## Session information
+
+# A small reproducible workflow
+
+The bundled GLUCOLD example contains a selected set of genes and matching
+clinical metadata. It is intended to demonstrate the interface.
+
+```{r create}
+data("lot_glucold_expression")
+data("lot_glucold_clinical")
+visits <- c("Baseline", "6 Months", "30 Months")
+object <- lot_create(lot_glucold_expression, lot_glucold_clinical,
+                     visit_levels = visits)
+object
+```
+
+Estimate visit means, calculate adjacent changes and assign OTS using a fixed
+threshold of 0.2 on the expression scale of the example. Users should select
+and examine thresholds for their own assay and scientific question.
+
+```{r states}
+object <- lot_from_empirical(object, assay = "transcriptomics", visits = visits)
+object <- lot_compute_deltas(object, assay = "transcriptomics", visits = visits)
+object <- lot_compute_thresholds(object, assay = "transcriptomics",
+                                 method = "fixed", delta_min = 0.2,
+                                 visits = visits)
+object <- lot_map_to_ots(object, visits = visits)
+head(lot_ots(object))
+```
+
+# Bioconductor containers and component access
+
+Raw data are held in a MultiAssayExperiment containing SummarizedExperiment
+objects. VMM, deltas, thresholds, OTS and relationships are S4Vectors DataFrame
+objects. Accessors and replacement methods validate the container, including
+its contained Bioconductor objects. Use these methods when inspecting or
+updating components.
+
+```{r containers}
+mae <- lot_mae(object)
+se <- MultiAssayExperiment::experiments(mae)[["transcriptomics"]]
+head(SummarizedExperiment::colData(se))
+methods::validObject(object)
+lot_settings(object)$visits
+```
+
+The GLUCOLD and clustering vignettes demonstrate Boolean cross-arm queries,
+model-derived estimates, clustering and OTS purity diagnostics.
+
+# Session information
 
 ```{r session-information}
 sessionInfo()

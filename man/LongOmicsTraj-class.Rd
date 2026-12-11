@@ -18,7 +18,7 @@ S4 container for supervised and unsupervised longitudinal omics topology analysi
 
 \item{\code{thresholds}}{Feature/object-specific topology thresholds.}
 
-\item{\code{ots}}{Overall Trajectory State labels.}
+\item{\code{ots}}{Ordinal Trajectory State labels.}
 
 \item{\code{relationships}}{Child-parent relationships, e.g. gene-to-cluster.}
 

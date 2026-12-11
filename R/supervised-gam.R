@@ -1,8 +1,10 @@
 #' @rdname lot_trajectory_estimators
 #' @examples
+#' # These multi-feature model examples are excluded from routine checks
+#' # because fitting all GLUCOLD features can be slow on build machines.
+#' # Run them explicitly with example(..., run.donttest = TRUE).
 #' \donttest{
 #' if (requireNamespace("mgcv", quietly = TRUE)) {
-#'
 #'   data("lot_glucold")
 #'
 #'   visits <- c(
@@ -16,7 +18,7 @@
 #'
 #'   ## Extract the transcriptomics experiment
 #'   experiments <- MultiAssayExperiment::experiments(
-#'     lot_gam@mae
+#'     lot_mae(lot_gam)
 #'   )
 #'
 #'   se <- experiments[["transcriptomics"]]
@@ -61,7 +63,7 @@
 #'
 #'   experiments[["transcriptomics"]] <- se
 #'
-#'   lot_gam@mae <- MultiAssayExperiment::MultiAssayExperiment(
+#'   lot_mae(lot_gam) <- MultiAssayExperiment::MultiAssayExperiment(
 #'     experiments = experiments
 #'   )
 #'
@@ -71,16 +73,16 @@
 #'     assay = "transcriptomics",
 #'     formula_fixed =
 #'       y ~
-#'       group +
-#'       mgcv::s(
-#'         time,
-#'         by = group,
-#'         k = 3
-#'       ) +
-#'       mgcv::s(
-#'         subject_id,
-#'         bs = "re"
-#'       ),
+#'         group +
+#'         mgcv::s(
+#'           time,
+#'           by = group,
+#'           k = 3
+#'         ) +
+#'         mgcv::s(
+#'           subject_id,
+#'           bs = "re"
+#'         ),
 #'     group_col = "group",
 #'     visit_col = "visit",
 #'     subject_col = "subject_id",
@@ -91,14 +93,14 @@
 #'
 #'   ## Inspect the Visit Mean Matrix
 #'   utils::head(
-#'     as.data.frame(lot_gam@vmm)
+#'     as.data.frame(lot_vmm(lot_gam))
 #'   )
 #'
 #'   stopifnot(
-#'     nrow(lot_gam@vmm) == 852L,
+#'     nrow(lot_vmm(lot_gam)) == 852L,
 #'     all(
 #'       unique(
-#'         as.character(lot_gam@vmm$estimator)
+#'         as.character(lot_vmm(lot_gam)$estimator)
 #'       ) == "gam"
 #'     )
 #'   )
@@ -120,151 +122,31 @@ setMethod(
     overwrite = FALSE,
     verbose = TRUE
   ) {
-    
-    if (!requireNamespace("mgcv", quietly = TRUE)) {
-      stop("Package 'mgcv' is required.", call. = FALSE)
-    }
-    if (!requireNamespace("dplyr", quietly = TRUE)) {
-      stop("Package 'dplyr' is required.", call. = FALSE)
-    }
-    
-    if (!assay %in% names(MultiAssayExperiment::experiments(object@mae))) {
-      stop("Assay not found: ", assay, call. = FALSE)
-    }
-    
-    if (nrow(object@vmm) > 0 && !overwrite) {
-      stop("VMM exists. Use overwrite=TRUE.", call. = FALSE)
-    }
-    
-    se <- MultiAssayExperiment::experiments(object@mae)[[assay]]
-    mat <- SummarizedExperiment::assay(se)
-    meta <- as.data.frame(SummarizedExperiment::colData(se))
-    
-    if (!"time" %in% colnames(meta)) {
-      stop("GAM requires numeric 'time' column in colData.", call. = FALSE)
-    }
-    
-    meta <- meta[meta[[visit_col]] %in% visits, , drop = FALSE]
-    
-    if (is.null(rownames(meta))) {
-      stop("colData rownames must match sample IDs.", call. = FALSE)
-    }
-    
-    mat <- mat[, rownames(meta), drop = FALSE]
-    feature_ids <- rownames(mat)
-    
-    # Build prediction grid
-    grid <- expand.grid(
-      group = unique(meta[[group_col]]),
-      visit = visits,
-      stringsAsFactors = FALSE
-    )
-    
-    colnames(grid)[colnames(grid) == "group"] <- group_col
-    colnames(grid)[colnames(grid) == "visit"] <- visit_col
-    
-    visit_to_time <- dplyr::distinct(meta[, c(visit_col, "time"), drop = FALSE])
-    
-    grid <- dplyr::left_join(
-      grid,
-      visit_to_time,
-      by = visit_col
-    )
-    
-    # Pad subject column so predict.lm or predict.gam don't throw missing column errors
-    if (!subject_col %in% colnames(grid) && subject_col %in% colnames(meta)) {
-      grid[[subject_col]] <- meta[[subject_col]][1]
-    }
-    
-    # 🚀 CRITICAL: Construct the exact name of the random effect smooth to drop during prediction
-    random_smooth_name <- paste0("s(", subject_col, ")")
-    
-    res <- lapply(seq_along(feature_ids), function(i) {
-      
-      df <- meta
-      df$y <- as.numeric(mat[i, ])
-      current_feature <- feature_ids[i]
-      
-      make_fallback_df <- function() {
-        mean_val <- mean(df$y, na.rm = TRUE)
-        if (is.na(mean_val) || !is.finite(mean_val)) mean_val <- 0
-        
-        data.frame(
-          object_id = current_feature,
-          object_type = "gene",
-          assay = assay,
-          group = as.character(grid[[group_col]]),
-          visit = as.character(grid[[visit_col]]),
-          estimated_value = mean_val,
-          estimator = estimator,
-          stringsAsFactors = FALSE
-        )
-      }
-      
-      if (all(is.na(df$y)) || sd(df$y, na.rm = TRUE) == 0) {
-        return(make_fallback_df())
-      }
-      
-      df[[group_col]] <- as.factor(df[[group_col]])
-      df[[subject_col]] <- as.factor(df[[subject_col]]) # Ensure factor for random effects
-      
-      local_formula <- formula_fixed
-      environment(local_formula) <- environment()
-      
-      fit <- tryCatch(
-        mgcv::gam(formula = local_formula, data = df, method = "REML"),
-        error = function(e) NULL
-      )
-      
-      is_gam <- TRUE
-      if (is.null(fit)) {
-        is_gam <- FALSE
-        fit <- tryCatch(
-          lm(local_formula, data = df),   
-          error = function(e) NULL
-        )
-      }
-      
-      if (is.null(fit)) return(make_fallback_df())
-      
-      # 🚀 CRITICAL FIX: Safe prediction splitting based on model engine type
-      preds <- tryCatch({
-        if (is_gam) {
-          # Use 'exclude' for GAM models to cleanly isolate population trajectories
-          predict(fit, newdata = grid, type = "response", exclude = random_smooth_name)
-        } else {
-          # Standard linear regression prediction fallback
-          predict(fit, newdata = grid, type = "response")
-        }
-      }, error = function(e) {
-        NULL
-      })
-      
-      if (is.null(preds)) return(make_fallback_df())
-      
-      data.frame(
-        object_id = current_feature,
-        object_type = "gene",
-        assay = assay,
-        group = as.character(grid[[group_col]]),
-        visit = as.character(grid[[visit_col]]),
-        estimated_value = as.numeric(preds),
-        estimator = estimator,
-        stringsAsFactors = FALSE
-      )
-    })
-    
+    # Normalise options
+    .gam_normalise_options(object, assay, overwrite)
+    # Extract assay and sample metadata
+    stage <- .gam_extract_assay_and_sample_metadata(object, assay, visit_col, visits)
+    mat <- stage$mat
+    meta <- stage$meta
+    feature_ids <- stage$feature_ids
+    # Build the prediction grid
+    stage <- .gam_build_the_prediction_grid(group_col, visit_col, subject_col, visits, meta)
+    grid <- stage$grid
+    random_smooth_name <- stage$random_smooth_name
+    # Fit gene models
+    stage <- .gam_fit_gene_models(assay, formula_fixed, group_col, visit_col, subject_col, estimator, mat, meta, feature_ids, grid, random_smooth_name)
+    res <- stage$res
     vmm_new <- S4Vectors::DataFrame(do.call(rbind, res))
-    
-    if (overwrite || nrow(object@vmm) == 0) {
-      object@vmm <- vmm_new
+    if (overwrite || nrow(lot_vmm(object)) == 0) {
+      lot_vmm(object) <- vmm_new
     } else {
-      object@vmm <- S4Vectors::DataFrame(rbind(as.data.frame(object@vmm), as.data.frame(vmm_new)))
+      lot_vmm(object) <- S4Vectors::DataFrame(rbind(lot_vmm(object), vmm_new))
     }
-    
-    object@history <- c(object@history, list(list(step = "lot_from_gam", assay = assay, n_features = length(feature_ids), n_success = length(res), time = Sys.time())))
+    lot_history(object) <- c(lot_history(object), list(list(
+      step = "lot_from_gam", assay = assay,
+      n_features = length(feature_ids), n_success = length(res), time = Sys.time()
+    )))
     if (verbose) message("Created GAM VMM for assay '", assay, "' with ", nrow(vmm_new), " rows.")
-    
     validObject(object)
     object
   }

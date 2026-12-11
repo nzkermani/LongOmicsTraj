@@ -1,5 +1,5 @@
 # -------------------------------------------------------------------------
-# lot_plot_cluster_topology()
+
 # -------------------------------------------------------------------------
 
 test_that("lot_plot_cluster_topology returns a patchwork plot", {
@@ -63,12 +63,12 @@ test_that("lot_plot_cluster_topology rejects missing results", {
   
   flexmix_names <- grep(
     "^flexmix_",
-    names(object@results),
+    names(lot_results(object)),
     value = TRUE
   )
   
   for (result_name in flexmix_names) {
-    object@results[[result_name]] <- NULL
+    lot_results(object)[[result_name]] <- NULL
   }
   
   expect_error(
@@ -81,7 +81,7 @@ test_that("lot_plot_cluster_topology rejects missing results", {
 
 
 # -------------------------------------------------------------------------
-# lot_plot_cluster_selection()
+
 # -------------------------------------------------------------------------
 
 test_that("lot_plot_cluster_selection returns a ggplot", {
@@ -136,7 +136,7 @@ test_that("lot_plot_cluster_selection rejects unsupported metrics", {
 
 
 # -------------------------------------------------------------------------
-# lot_plot_topology_deviation()
+
 # -------------------------------------------------------------------------
 
 test_that("lot_plot_topology_deviation returns a ggplot", {

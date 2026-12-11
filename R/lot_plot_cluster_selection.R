@@ -39,10 +39,7 @@
 #'
 #' example_results$flexmix_selected_k <- 3L
 #'
-#' methods::slot(
-#'   example_object,
-#'   "results"
-#' ) <- example_results
+#' lot_results(example_object) <- example_results
 #'
 #' plot <- lot_plot_cluster_selection(
 #'   object = example_object
@@ -50,29 +47,28 @@
 #'
 #' plot
 lot_plot_cluster_selection <- function(
-    object,
-    metrics = c(
-      "BIC",
-      "weighted_purity",
-      "passing_fraction",
-      "minimum_cluster_size"
-    ),
-    purity_threshold = 0.90,
-    required_passing_fraction = 0.80,
-    min_cluster_size = 5L,
-    show_selected = TRUE
+  object,
+  metrics = c(
+    "BIC",
+    "weighted_purity",
+    "passing_fraction",
+    "minimum_cluster_size"
+  ),
+  purity_threshold = 0.90,
+  required_passing_fraction = 0.80,
+  min_cluster_size = 5L,
+  show_selected = TRUE
 ) {
-  
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   if (
     !"flexmix_model_comparison" %in%
-    names(object@results)
+      names(lot_results(object))
   ) {
     stop(
       "No FlexMix model-comparison results were found. ",
@@ -80,11 +76,11 @@ lot_plot_cluster_selection <- function(
       call. = FALSE
     )
   }
-  
+
   comparison <- as.data.frame(
-    object@results$flexmix_model_comparison
+    lot_results(object)$flexmix_model_comparison
   )
-  
+
   supported_metrics <- c(
     "BIC",
     "weighted_purity",
@@ -93,28 +89,28 @@ lot_plot_cluster_selection <- function(
     "minimum_purity",
     "mean_purity"
   )
-  
+
   if (
     !is.character(metrics) ||
-    length(metrics) == 0L ||
-    anyNA(metrics) ||
-    any(!nzchar(metrics))
+      length(metrics) == 0L ||
+      anyNA(metrics) ||
+      any(!nzchar(metrics))
   ) {
     stop(
       "`metrics` must contain one or more non-empty metric names.",
       call. = FALSE
     )
   }
-  
+
   metrics <- unique(
     metrics
   )
-  
+
   unsupported_metrics <- setdiff(
     metrics,
     supported_metrics
   )
-  
+
   if (length(unsupported_metrics) > 0L) {
     stop(
       "Unsupported metrics: ",
@@ -125,12 +121,12 @@ lot_plot_cluster_selection <- function(
       call. = FALSE
     )
   }
-  
+
   missing_metrics <- setdiff(
     metrics,
     colnames(comparison)
   )
-  
+
   if (length(missing_metrics) > 0L) {
     stop(
       "Model-comparison results are missing: ",
@@ -141,74 +137,74 @@ lot_plot_cluster_selection <- function(
       call. = FALSE
     )
   }
-  
+
   if (
     !"k" %in% colnames(comparison) ||
-    !is.numeric(comparison$k)
+      !is.numeric(comparison$k)
   ) {
     stop(
       "Model-comparison results must contain a numeric `k` column.",
       call. = FALSE
     )
   }
-  
+
   if (
     length(purity_threshold) != 1L ||
-    !is.numeric(purity_threshold) ||
-    is.na(purity_threshold) ||
-    !is.finite(purity_threshold) ||
-    purity_threshold < 0 ||
-    purity_threshold > 1
+      !is.numeric(purity_threshold) ||
+      is.na(purity_threshold) ||
+      !is.finite(purity_threshold) ||
+      purity_threshold < 0 ||
+      purity_threshold > 1
   ) {
     stop(
       "`purity_threshold` must be between 0 and 1.",
       call. = FALSE
     )
   }
-  
+
   if (
     length(required_passing_fraction) != 1L ||
-    !is.numeric(required_passing_fraction) ||
-    is.na(required_passing_fraction) ||
-    !is.finite(required_passing_fraction) ||
-    required_passing_fraction < 0 ||
-    required_passing_fraction > 1
+      !is.numeric(required_passing_fraction) ||
+      is.na(required_passing_fraction) ||
+      !is.finite(required_passing_fraction) ||
+      required_passing_fraction < 0 ||
+      required_passing_fraction > 1
   ) {
     stop(
       "`required_passing_fraction` must be between 0 and 1.",
       call. = FALSE
     )
   }
-  
+
   if (
     length(min_cluster_size) != 1L ||
-    !is.numeric(min_cluster_size) ||
-    is.na(min_cluster_size) ||
-    !is.finite(min_cluster_size) ||
-    min_cluster_size < 1L ||
-    min_cluster_size != as.integer(min_cluster_size)
+      !is.numeric(min_cluster_size) ||
+      is.na(min_cluster_size) ||
+      !is.finite(min_cluster_size) ||
+      min_cluster_size < 1L ||
+      min_cluster_size != as.integer(min_cluster_size)
   ) {
     stop(
       "`min_cluster_size` must be one positive integer.",
       call. = FALSE
     )
   }
-  
+
   if (
     !is.logical(show_selected) ||
-    length(show_selected) != 1L ||
-    is.na(show_selected)
+      length(show_selected) != 1L ||
+      is.na(show_selected)
   ) {
     stop(
       "`show_selected` must be `TRUE` or `FALSE`.",
       call. = FALSE
     )
   }
-  
+
   min_cluster_size <- as.integer(
     min_cluster_size
   )
-  
+
   metric_labels <- c(
     BIC = "BIC \u00b7 lower is better",
     weighted_purity =
@@ -222,7 +218,7 @@ lot_plot_cluster_selection <- function(
     mean_purity =
       "Mean cluster purity \u00b7 higher is better"
   )
-  
+
   plot_data <- dplyr::bind_rows(
     lapply(
       metrics,
@@ -237,7 +233,7 @@ lot_plot_cluster_selection <- function(
       }
     )
   )
-  
+
   plot_data$metric <- factor(
     plot_data$metric,
     levels = unname(
@@ -246,7 +242,7 @@ lot_plot_cluster_selection <- function(
       ]
     )
   )
-  
+
   threshold_data <- data.frame(
     metric = factor(
       character(0),
@@ -257,7 +253,7 @@ lot_plot_cluster_selection <- function(
     threshold = numeric(0),
     stringsAsFactors = FALSE
   )
-  
+
   if ("passing_fraction" %in% metrics) {
     threshold_data <- rbind(
       threshold_data,
@@ -275,7 +271,7 @@ lot_plot_cluster_selection <- function(
       )
     )
   }
-  
+
   if ("minimum_cluster_size" %in% metrics) {
     threshold_data <- rbind(
       threshold_data,
@@ -293,7 +289,7 @@ lot_plot_cluster_selection <- function(
       )
     )
   }
-  
+
   if ("minimum_purity" %in% metrics) {
     threshold_data <- rbind(
       threshold_data,
@@ -311,25 +307,25 @@ lot_plot_cluster_selection <- function(
       )
     )
   }
-  
+
   selected_k <- NULL
-  
+
   if (
     "flexmix_selected_k" %in%
-    names(object@results)
+      names(lot_results(object))
   ) {
     selected_k <- as.integer(
-      object@results$flexmix_selected_k
+      lot_results(object)$flexmix_selected_k
     )
-    
+
     if (
       length(selected_k) != 1L ||
-      is.na(selected_k)
+        is.na(selected_k)
     ) {
       selected_k <- NULL
     }
   }
-  
+
   p <- ggplot2::ggplot(
     plot_data,
     ggplot2::aes(
@@ -379,7 +375,7 @@ lot_plot_cluster_selection <- function(
       panel.grid.minor =
         ggplot2::element_blank()
     )
-  
+
   if (nrow(threshold_data) > 0L) {
     p <- p +
       ggplot2::geom_hline(
@@ -392,10 +388,10 @@ lot_plot_cluster_selection <- function(
         linewidth = 0.5
       )
   }
-  
+
   if (
     isTRUE(show_selected) &&
-    !is.null(selected_k)
+      !is.null(selected_k)
   ) {
     p <- p +
       ggplot2::geom_vline(
@@ -416,6 +412,6 @@ lot_plot_cluster_selection <- function(
         size = 3.2
       )
   }
-  
+
   p
 }

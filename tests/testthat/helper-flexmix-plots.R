@@ -307,37 +307,37 @@ make_flexmix_plot_object <- function() {
     stringsAsFactors = FALSE
   )
   
-  object@results$flexmix_gene_assignments <-
+  lot_results(object)$flexmix_gene_assignments <-
     S4Vectors::DataFrame(
       assignments
     )
   
-  object@results$flexmix_cluster_trajectories <-
+  lot_results(object)$flexmix_cluster_trajectories <-
     S4Vectors::DataFrame(
       cluster_trajectories
     )
   
-  object@results$flexmix_ots_distribution <-
+  lot_results(object)$flexmix_ots_distribution <-
     S4Vectors::DataFrame(
       ots_distribution
     )
   
-  object@results$flexmix_cluster_purity <-
+  lot_results(object)$flexmix_cluster_purity <-
     S4Vectors::DataFrame(
       cluster_purity
     )
   
-  object@results$flexmix_trajectory_data <-
+  lot_results(object)$flexmix_trajectory_data <-
     S4Vectors::DataFrame(
       trajectory_data
     )
   
-  object@results$flexmix_model_comparison <-
+  lot_results(object)$flexmix_model_comparison <-
     S4Vectors::DataFrame(
       model_comparison
     )
   
-  object@results$flexmix_selected_k <- 4L
+  lot_results(object)$flexmix_selected_k <- 4L
   
   object
 }

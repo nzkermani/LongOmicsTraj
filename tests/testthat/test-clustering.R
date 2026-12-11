@@ -20,8 +20,8 @@ test_that("clustering works (kmeans + pam)", {
 
     expect_s4_class(res, "LongOmicsTraj")
 
-    vmm <- as.data.frame(res@vmm)
-    rel <- as.data.frame(res@relationships)
+    vmm <- as.data.frame(lot_vmm(res))
+    rel <- as.data.frame(lot_relationships(res))
 
     expect_equal(length(unique(vmm$object_id)), 3)
     expect_true(nrow(rel) > 0)

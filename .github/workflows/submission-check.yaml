@@ -1,0 +1,55 @@
+# Derived from r-lib/actions examples/check-standard.yaml (MIT licence).
+name: Submission checks
+on:
+  push:
+    branches: [main, submission-review-fixes]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: devel
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::rcmdcheck
+            any::covr
+            bioc::BiocCheck
+            local::.
+          needs: check
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          args: 'c("--no-manual")'
+          error-on: '"note"'
+      - name: Bioconductor source checks
+        shell: Rscript {0}
+        run: |
+          result <- BiocCheck::BiocCheck(".")
+          if (length(result$error) || length(result$warning))
+            stop("BiocCheck reported errors or warnings")
+      - name: Measure test coverage
+        shell: Rscript {0}
+        run: |
+          coverage <- covr::package_coverage()
+          print(coverage)
+          percent <- covr::percent_coverage(coverage)
+          writeLines(as.character(percent), "coverage-percent.txt")
+          if (percent < 70) stop("Test coverage is below 70%")
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: submission-check-results
+          path: |
+            check
+            *.BiocCheck
+            coverage-percent.txt
