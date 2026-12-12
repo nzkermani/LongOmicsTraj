@@ -12,7 +12,7 @@ and feature-level OTS results.}
 }
 \value{
 A `LongOmicsTraj` object with cluster OTS metrics stored in
-  `object@results$ots_metrics`.
+  `lot_results(object)$ots_metrics`.
 }
 \description{
 Calculates the topology distribution, purity, entropy, dominant topology,

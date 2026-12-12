@@ -11,44 +11,43 @@
 #'
 #' @keywords internal
 .build_cluster_eval_table <- function(
-    object
+  object
 ) {
-  
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   cluster_map <- as.data.frame(
-    object@relationships
+    lot_relationships(object)
   )
-  
+
   if (
-    is.null(object@results$gene_ots) ||
-    nrow(object@results$gene_ots) == 0L
+    is.null(lot_results(object)$gene_ots) ||
+      nrow(lot_results(object)$gene_ots) == 0L
   ) {
     stop(
       "`gene_ots` is missing. Run topology mapping on the base object first.",
       call. = FALSE
     )
   }
-  
+
   gene_ots <- as.data.frame(
-    object@results$gene_ots
+    lot_results(object)$gene_ots
   )
-  
+
   required_relationship_columns <- c(
     "child_id",
     "parent_id"
   )
-  
+
   missing_relationship_columns <- setdiff(
     required_relationship_columns,
     colnames(cluster_map)
   )
-  
+
   if (length(missing_relationship_columns) > 0L) {
     stop(
       "Cluster relationships are missing: ",
@@ -59,17 +58,17 @@
       call. = FALSE
     )
   }
-  
+
   required_ots_columns <- c(
     "object_id",
     "topology_label"
   )
-  
+
   missing_ots_columns <- setdiff(
     required_ots_columns,
     colnames(gene_ots)
   )
-  
+
   if (length(missing_ots_columns) > 0L) {
     stop(
       "Gene-level OTS results are missing: ",
@@ -80,27 +79,30 @@
       call. = FALSE
     )
   }
-  
+
   cluster_map$child_id <- toupper(
     as.character(
       cluster_map$child_id
     )
   )
-  
+
   cluster_map$parent_id <- as.character(
     cluster_map$parent_id
   )
-  
+
   gene_ots$object_id <- toupper(
     as.character(
       gene_ots$object_id
     )
   )
-  
+
   gene_ots$topology_label <- as.character(
     gene_ots$topology_label
   )
-  
+
+  # Relationships supply the current cluster assignment when OTS were
+  # preserved by lot_from_clusters(). Avoid a duplicate cluster_id column.
+  gene_ots$cluster_id <- NULL
   evaluation_data <- merge(
     x = cluster_map,
     y = gene_ots,
@@ -109,18 +111,18 @@
     all = FALSE,
     sort = FALSE
   )
-  
+
   if (nrow(evaluation_data) == 0L) {
     stop(
       "No clustered features could be matched to gene-level OTS results.",
       call. = FALSE
     )
   }
-  
+
   names(evaluation_data)[
     names(evaluation_data) == "parent_id"
   ] <- "cluster_id"
-  
+
   evaluation_data
 }
 
@@ -134,34 +136,33 @@
 #'   and feature-level OTS results.
 #'
 #' @return A `LongOmicsTraj` object with cluster OTS metrics stored in
-#'   `object@results$ots_metrics`.
+#'   `lot_results(object)$ots_metrics`.
 #'
 #' @keywords internal
 .compute_ots_metrics <- function(
-    object
+  object
 ) {
-  
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
       call. = FALSE
     )
   }
-  
+
   if (
-    is.null(object@results$gene_ots) ||
-    nrow(object@results$gene_ots) == 0L
+    is.null(lot_results(object)$gene_ots) ||
+      nrow(lot_results(object)$gene_ots) == 0L
   ) {
     stop(
       "`gene_ots` is missing. Run topology mapping on the base object first.",
       call. = FALSE
     )
   }
-  
+
   evaluation_data <- .build_cluster_eval_table(
     object
   )
-  
+
   distribution_data <- evaluation_data |>
     dplyr::filter(
       !is.na(.data$cluster_id),
@@ -180,14 +181,14 @@
         sum(.data$n)
     ) |>
     dplyr::ungroup()
-  
+
   if (nrow(distribution_data) == 0L) {
     stop(
       "No complete cluster and topology assignments were available.",
       call. = FALSE
     )
   }
-  
+
   metrics <- distribution_data |>
     dplyr::group_by(
       .data$cluster_id
@@ -216,10 +217,10 @@
       ),
       .groups = "drop"
     )
-  
-  object@results$ots_metrics <- S4Vectors::DataFrame(
+
+  lot_results(object)$ots_metrics <- S4Vectors::DataFrame(
     metrics
   )
-  
+
   object
 }

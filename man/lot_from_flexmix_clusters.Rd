@@ -50,10 +50,10 @@ used by default.}
 \item{sample_col}{Metadata column containing sample identifiers.}
 
 \item{trajectory_source}{Source of the gene trajectories: `"estimated"`
-uses `object@vmm`, while `"mean"` calculates visit-level assay means.}
+uses `lot_vmm(object)`, while `"mean"` calculates visit-level assay means.}
 
 \item{trajectory_estimator}{Optional estimator used to select trajectories
-from `object@vmm`, such as `"masigpro"`, `"gam"`, `"lmm"` or
+from `lot_vmm(object)`, such as `"masigpro"`, `"gam"`, `"lmm"` or
 `"empirical"`.}
 
 \item{model}{Trajectory regression model: `"quadratic"` or `"linear"`.}
@@ -76,7 +76,7 @@ value of `k`.}
 \item{seed}{Random seed.}
 
 \item{store_fits}{Logical; store the fitted FlexMix models in
-`object@results`.}
+`lot_results(object)`.}
 
 \item{overwrite}{Logical; overwrite existing FlexMix clustering results.}
 
@@ -95,7 +95,7 @@ LongOmicsTraj topology purity.
 }
 \details{
 Trajectories can be obtained from model-estimated values already stored in
-`object@vmm`, or calculated as mean molecular values at each visit from the
+`lot_vmm(object)`, or calculated as mean molecular values at each visit from the
 original assay matrix.
 
 
@@ -110,11 +110,23 @@ If no candidate satisfies both criteria, the solution with the lowest BIC
 is selected.
 
 When `trajectory_source = "estimated"`, LongOmicsTraj trajectories stored
-in `object@vmm` are used. This is generally preferred because trajectories
+in `lot_vmm(object)` are used. This is generally preferred because trajectories
 may already account for repeated measurements, smoothing or other model
 assumptions.
 }
 \examples{
+data(lot_glucold_ots)
+fitted <- lot_from_flexmix_clusters(lot_glucold_ots,
+  assay = "transcriptomics", group = "ICS 30 months",
+  visits = c("Baseline", "6 Months", "30 Months"),
+  trajectory_estimator = "masigpro", k = 2L, nrep = 1L,
+  min_cluster_size = 1L, verbose = FALSE
+)
+lot_results(fitted)$flexmix_selected_k
+
+# These multi-feature model examples are excluded from routine checks
+# because fitting all GLUCOLD features can be slow on build machines.
+# Run them explicitly with example(..., run.donttest = TRUE).
 \donttest{
 data("lot_glucold_ots")
 

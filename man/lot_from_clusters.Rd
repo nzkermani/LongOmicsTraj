@@ -88,5 +88,14 @@ all included groups.
 
 When `scale_features = TRUE`, clustering and cluster-level OTS mapping
 use standardised feature profiles. Both raw and scaled cluster centres
-are retained in `object@results$cluster_profiles`.
+are retained in `lot_results(object)$cluster_profiles`.
+}
+\examples{
+data(lot_glucold_ots)
+visits <- c("Baseline", "6 Months", "30 Months")
+clustered <- lot_from_clusters(lot_glucold_ots, "transcriptomics",
+  visits = visits, k = 3L, overwrite = TRUE, verbose = FALSE
+)
+head(lot_relationships(clustered))
+lot_results(clustered)$cluster_sizes
 }

@@ -2,7 +2,6 @@
 % Please edit documentation in R/imports.R
 \docType{package}
 \name{LongOmicsTraj-package}
-\alias{LongOmicsTraj}
 \alias{LongOmicsTraj-package}
 \title{LongOmicsTraj package imports}
 \description{
@@ -22,6 +21,11 @@ Useful links:
 Authors:
 \itemize{
   \item Nazanin Zounemat-Kermani \email{nonakermani@gmail.com} (\href{https://orcid.org/0000-0003-2479-3861}{ORCID})
+}
+
+Other contributors:
+\itemize{
+  \item Medical Research Council (Partial support through PRISM, grant MR/T010371/1) [funder]
 }
 
 }

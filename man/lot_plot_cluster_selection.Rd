@@ -58,10 +58,7 @@ example_results$flexmix_model_comparison <- S4Vectors::DataFrame(
 
 example_results$flexmix_selected_k <- 3L
 
-methods::slot(
-  example_object,
-  "results"
-) <- example_results
+lot_results(example_object) <- example_results
 
 plot <- lot_plot_cluster_selection(
   object = example_object

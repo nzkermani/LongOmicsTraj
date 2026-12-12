@@ -72,15 +72,20 @@ estimates group trajectories from the sections available at each window.
 \examples{
 set.seed(1)
 counts <- matrix(rpois(50 * 120, 5), 50, 120,
-                 dimnames = list(paste0("g", 1:50), paste0("s", 1:120)))
-spots <- data.frame(section = rep(c("A", "B", "C", "D"), each = 30),
-                    donor = rep(c("D1", "D2"), each = 60),
-                    depth = runif(120), row.names = colnames(counts))
-pb <- lot_spatial_pseudobulk(counts, spots, section_col = "section",
-                             group_col = "donor", depth_col = "depth",
-                             breaks = c(0, 1/3, 2/3, 1),
-                             window_levels = c("upper", "middle", "deep"),
-                             min_spots = 5)
+  dimnames = list(paste0("g", 1:50), paste0("s", 1:120))
+)
+spots <- data.frame(
+  section = rep(c("A", "B", "C", "D"), each = 30),
+  donor = rep(c("D1", "D2"), each = 60),
+  depth = runif(120), row.names = colnames(counts)
+)
+pb <- lot_spatial_pseudobulk(counts, spots,
+  section_col = "section",
+  group_col = "donor", depth_col = "depth",
+  breaks = c(0, 1 / 3, 2 / 3, 1),
+  window_levels = c("upper", "middle", "deep"),
+  min_spots = 5
+)
 head(pb$metadata)
 
 }

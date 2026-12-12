@@ -12,5 +12,5 @@ test_that("empirical VMM builds correctly", {
     overwrite = TRUE
   )
 
-  expect_true(nrow(res@vmm) > 0)
+  expect_true(nrow(lot_vmm(res)) > 0)
 })

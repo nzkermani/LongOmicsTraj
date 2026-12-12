@@ -37,7 +37,7 @@ absolute delta across all objects and transitions is used.}
 \item{prob}{Probability used for quantile-based threshold estimation.}
 
 \item{visits}{Character vector giving the visits in chronological order.
-When omitted, `object@settings$visits` is used.}
+When omitted, `lot_settings(object)$visits` is used.}
 
 \item{overwrite}{Logical; overwrite existing thresholds for the selected
 assay when `TRUE`.}

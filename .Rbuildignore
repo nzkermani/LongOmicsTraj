@@ -1,0 +1,6 @@
+^\.git$
+^\.github$
+^data-raw$
+^.*[.]BiocCheck$
+^coverage-percent[.]txt$
+^review$

@@ -1,0 +1,5 @@
+*.Rcheck/
+*.BiocCheck/
+vignettes/*.html
+vignettes/*.pdf
+vignettes/*_files/

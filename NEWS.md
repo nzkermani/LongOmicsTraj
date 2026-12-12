@@ -1,5 +1,15 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.3
+
+* Added an introductory vignette comparing related CRAN and Bioconductor tools.
+* Added a container constructor, nested object validity checks, and validated
+  component replacement methods. Package workflows use component accessors.
+* Split clustering workflows into internal stages with explicit inputs and outputs.
+* Removed generated vignette HTML and the duplicate NEWS.txt file.
+* Added focused tests for component access and clustering stages.
+* Acknowledged partial MRC PRISM support (MR/T010371/1).
+
 ## LongOmicsTraj 0.99.2
 
 * OTS now stands for Ordinal Trajectory States (previously Omics Trajectory Signatures) throughout the documentation, vignettes and printed output. Function names, arguments and results are unchanged.

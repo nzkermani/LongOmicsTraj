@@ -8,7 +8,7 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.6)
+knitr::opts_chunk$set(crop = FALSE, collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.6)
 ```
 
 Many tissues are organised along a depth axis: cortical layers, the epidermis,
@@ -148,7 +148,7 @@ healthy <- pb$metadata$group %in% c("H1", "H2", "H3")
 E_h <- pb$expression[, healthy]; M_h <- pb$metadata[healthy, ]
 visits <- c("upper", "deep", "WM")
 agree <- lapply(c(none = "none", median = "median", relative = "relative"), function(cc)
-  lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 19))
+  lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 9))
 data.frame(agreement = sapply(agree, `[[`, "agreement"),
            kappa = sapply(agree, `[[`, "kappa"),
            null_mean = sapply(agree, function(a) mean(a$null)),
@@ -180,7 +180,7 @@ Always look at the offsets that were removed. The shared shift is kept; only
 H2's upper-to-deep offset is large:
 
 ```{r offsets}
-off <- as.data.frame(lot@results$visit_centring)
+off <- as.data.frame(lot_results(lot)$visit_centring)
 off[order(-abs(off$offset)), ][1:4, ]
 ```
 

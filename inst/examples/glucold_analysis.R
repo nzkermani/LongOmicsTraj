@@ -273,7 +273,7 @@ consensus_output <- lot_consensus(
 )
 
 extract_ots <- function(object, method_name) {
-  ots_data <- as.data.frame(object@ots)
+  ots_data <- as.data.frame(lot_ots(object))
 
   required_ots_columns <- c(
     "object_id",

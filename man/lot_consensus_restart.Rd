@@ -33,7 +33,8 @@ at least three restarts; ten or more are recommended.
 set.seed(1)
 truth <- runif(200)
 depths <- cbind(sapply(1:8, function(i) truth + rnorm(200, 0, 0.05)),
-                folded = abs(truth - 0.5))
+  folded = abs(truth - 0.5)
+)
 lot_consensus_restart(depths)$best
 
 }

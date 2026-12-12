@@ -9,13 +9,39 @@
 \alias{lot_ots}
 \alias{lot_relationships}
 \alias{lot_results}
+\alias{lot_mae<-}
+\alias{lot_vmm<-}
+\alias{lot_deltas<-}
+\alias{lot_thresholds<-}
+\alias{lot_ots<-}
+\alias{lot_relationships<-}
+\alias{lot_results<-}
+\alias{lot_cache}
+\alias{lot_cache<-}
+\alias{lot_settings}
+\alias{lot_settings<-}
+\alias{lot_history}
+\alias{lot_history<-}
 \alias{lot_mae,LongOmicsTraj-method}
+\alias{lot_mae<-,LongOmicsTraj-method}
 \alias{lot_vmm,LongOmicsTraj-method}
+\alias{lot_vmm<-,LongOmicsTraj-method}
 \alias{lot_deltas,LongOmicsTraj-method}
+\alias{lot_deltas<-,LongOmicsTraj-method}
 \alias{lot_thresholds,LongOmicsTraj-method}
+\alias{lot_thresholds<-,LongOmicsTraj-method}
 \alias{lot_ots,LongOmicsTraj-method}
+\alias{lot_ots<-,LongOmicsTraj-method}
 \alias{lot_relationships,LongOmicsTraj-method}
+\alias{lot_relationships<-,LongOmicsTraj-method}
 \alias{lot_results,LongOmicsTraj-method}
+\alias{lot_results<-,LongOmicsTraj-method}
+\alias{lot_cache,LongOmicsTraj-method}
+\alias{lot_cache<-,LongOmicsTraj-method}
+\alias{lot_settings,LongOmicsTraj-method}
+\alias{lot_settings<-,LongOmicsTraj-method}
+\alias{lot_history,LongOmicsTraj-method}
+\alias{lot_history<-,LongOmicsTraj-method}
 \alias{lot_accessors}
 \title{Access components of a LongOmicsTraj object}
 \usage{
@@ -33,22 +59,76 @@ lot_relationships(object)
 
 lot_results(object)
 
+lot_mae(object) <- value
+
+lot_vmm(object) <- value
+
+lot_deltas(object) <- value
+
+lot_thresholds(object) <- value
+
+lot_ots(object) <- value
+
+lot_relationships(object) <- value
+
+lot_results(object) <- value
+
+lot_cache(object)
+
+lot_cache(object) <- value
+
+lot_settings(object)
+
+lot_settings(object) <- value
+
+lot_history(object)
+
+lot_history(object) <- value
+
 \S4method{lot_mae}{LongOmicsTraj}(object)
+
+\S4method{lot_mae}{LongOmicsTraj}(object) <- value
 
 \S4method{lot_vmm}{LongOmicsTraj}(object)
 
+\S4method{lot_vmm}{LongOmicsTraj}(object) <- value
+
 \S4method{lot_deltas}{LongOmicsTraj}(object)
+
+\S4method{lot_deltas}{LongOmicsTraj}(object) <- value
 
 \S4method{lot_thresholds}{LongOmicsTraj}(object)
 
+\S4method{lot_thresholds}{LongOmicsTraj}(object) <- value
+
 \S4method{lot_ots}{LongOmicsTraj}(object)
+
+\S4method{lot_ots}{LongOmicsTraj}(object) <- value
 
 \S4method{lot_relationships}{LongOmicsTraj}(object)
 
+\S4method{lot_relationships}{LongOmicsTraj}(object) <- value
+
 \S4method{lot_results}{LongOmicsTraj}(object)
+
+\S4method{lot_results}{LongOmicsTraj}(object) <- value
+
+\S4method{lot_cache}{LongOmicsTraj}(object)
+
+\S4method{lot_cache}{LongOmicsTraj}(object) <- value
+
+\S4method{lot_settings}{LongOmicsTraj}(object)
+
+\S4method{lot_settings}{LongOmicsTraj}(object) <- value
+
+\S4method{lot_history}{LongOmicsTraj}(object)
+
+\S4method{lot_history}{LongOmicsTraj}(object) <- value
 }
 \arguments{
 \item{object}{A `LongOmicsTraj` object.}
+
+\item{value}{Replacement component, with the same class as the getter returns.}
 }
 \value{
 The requested component of the `LongOmicsTraj` object. The exact class
@@ -98,6 +178,11 @@ object and should be used instead of direct slot access.
     clustering procedures and diagnostic functions.
   }
 }
+
+Getters validate the object before reading. Replacement methods
+  validate both the input and the updated object before returning it.
+  Settings, history and cache are lists accessible through `lot_settings()`,
+  `lot_history()` and `lot_cache()`.
 }
 \examples{
 data("lot_glucold_ots")

@@ -30,6 +30,11 @@
 #'   }
 #' }
 #'
+#' @details The derivation from the distributed processed CSV inputs is
+#'   recorded in `data-raw/make-glucold.R` in the source repository.
+#'   GEO probe processing and metadata mappings are documented in
+#'   `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+#'   is the set of 71 gene IDs in the distributed expression CSV.
 #' @source NCBI Gene Expression Omnibus accession GSE36221.
 #'
 #' @usage data(lot_glucold)
@@ -42,6 +47,11 @@
 #' @format A data frame containing sample identifiers, subject identifiers,
 #' study visits, treatment groups, time and treatment allocation.
 #'
+#' @details The derivation from the distributed processed CSV inputs is
+#'   recorded in `data-raw/make-glucold.R` in the source repository.
+#'   GEO probe processing and metadata mappings are documented in
+#'   `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+#'   is the set of 71 gene IDs in the distributed expression CSV.
 #' @source NCBI Gene Expression Omnibus accession GSE36221.
 #'
 #' @usage data(lot_glucold_clinical)
@@ -56,6 +66,11 @@
 #' @format A numeric matrix with molecular features in rows and samples
 #' in columns.
 #'
+#' @details The derivation from the distributed processed CSV inputs is
+#'   recorded in `data-raw/make-glucold.R` in the source repository.
+#'   GEO probe processing and metadata mappings are documented in
+#'   `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+#'   is the set of 71 gene IDs in the distributed expression CSV.
 #' @source NCBI Gene Expression Omnibus accession GSE36221.
 #'
 #' @usage data(lot_glucold_expression)
@@ -70,6 +85,11 @@
 #'
 #' @format A `LongOmicsTraj` object.
 #'
+#' @details The derivation from the distributed processed CSV inputs is
+#'   recorded in `data-raw/make-glucold.R` in the source repository.
+#'   GEO probe processing and metadata mappings are documented in
+#'   `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+#'   is the set of 71 gene IDs in the distributed expression CSV.
 #' @source Derived from NCBI Gene Expression Omnibus accession GSE36221.
 #'
 #' @usage data(lot_glucold_ots)

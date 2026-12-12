@@ -189,10 +189,7 @@ example_results$flexmix_trajectory_data <-
     )
   )
 
-methods::slot(
-  example_object,
-  "results"
-) <- example_results
+lot_results(example_object) <- example_results
 
 plot <- lot_plot_cluster_topology(
   object = example_object,

@@ -18,4 +18,11 @@ data(lot_glucold_clinical)
 Clinical and longitudinal sample metadata used to construct the example
 `LongOmicsTraj` objects.
 }
+\details{
+The derivation from the distributed processed CSV inputs is
+  recorded in `data-raw/make-glucold.R` in the source repository.
+  GEO probe processing and metadata mappings are documented in
+  `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+  is the set of 71 gene IDs in the distributed expression CSV.
+}
 \keyword{datasets}

@@ -22,7 +22,8 @@
 #' set.seed(1)
 #' truth <- runif(200)
 #' depths <- cbind(sapply(1:8, function(i) truth + rnorm(200, 0, 0.05)),
-#'                 folded = abs(truth - 0.5))
+#'   folded = abs(truth - 0.5)
+#' )
 #' lot_consensus_restart(depths)$best
 #'
 #' @export
@@ -85,15 +86,20 @@ lot_consensus_restart <- function(depths, absolute = TRUE) {
 #' @examples
 #' set.seed(1)
 #' counts <- matrix(rpois(50 * 120, 5), 50, 120,
-#'                  dimnames = list(paste0("g", 1:50), paste0("s", 1:120)))
-#' spots <- data.frame(section = rep(c("A", "B", "C", "D"), each = 30),
-#'                     donor = rep(c("D1", "D2"), each = 60),
-#'                     depth = runif(120), row.names = colnames(counts))
-#' pb <- lot_spatial_pseudobulk(counts, spots, section_col = "section",
-#'                              group_col = "donor", depth_col = "depth",
-#'                              breaks = c(0, 1/3, 2/3, 1),
-#'                              window_levels = c("upper", "middle", "deep"),
-#'                              min_spots = 5)
+#'   dimnames = list(paste0("g", 1:50), paste0("s", 1:120))
+#' )
+#' spots <- data.frame(
+#'   section = rep(c("A", "B", "C", "D"), each = 30),
+#'   donor = rep(c("D1", "D2"), each = 60),
+#'   depth = runif(120), row.names = colnames(counts)
+#' )
+#' pb <- lot_spatial_pseudobulk(counts, spots,
+#'   section_col = "section",
+#'   group_col = "donor", depth_col = "depth",
+#'   breaks = c(0, 1 / 3, 2 / 3, 1),
+#'   window_levels = c("upper", "middle", "deep"),
+#'   min_spots = 5
+#' )
 #' head(pb$metadata)
 #'
 #' @export
@@ -116,10 +122,13 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
   if (!is.null(depth_col)) {
     if (is.null(breaks) || is.null(window_levels) || length(window_levels) != length(breaks) - 1L) {
       stop("With `depth_col`, give `breaks` and one `window_levels` label per interval.",
-           call. = FALSE)
+        call. = FALSE
+      )
     }
-    window <- as.character(cut(spots[[depth_col]], breaks = breaks, labels = window_levels,
-                               include.lowest = TRUE))
+    window <- as.character(cut(spots[[depth_col]],
+      breaks = breaks, labels = window_levels,
+      include.lowest = TRUE
+    ))
   } else {
     window <- as.character(spots[[window_col]])
     if (is.null(window_levels)) {
@@ -144,9 +153,11 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
     m <- as.matrix(counts[, ids[idx], drop = FALSE])
     lib <- colSums(m); lib[lib == 0] <- 1
     prof[[k]] <- rowMeans(log1p(sweep(m, 2, lib, "/") * scale_factor))
-    meta[[k]] <- data.frame(subject_id = section[idx[1]], visit = window[idx[1]],
-                            group = group[idx[1]], n_spots = length(idx),
-                            stringsAsFactors = FALSE)
+    meta[[k]] <- data.frame(
+      subject_id = section[idx[1]], visit = window[idx[1]],
+      group = group[idx[1]], n_spots = length(idx),
+      stringsAsFactors = FALSE
+    )
   }
   if (!length(prof)) stop("No section-by-window profile has `min_spots` spots.", call. = FALSE)
   expression <- do.call(cbind, prof)
@@ -154,9 +165,13 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
   metadata$sample_id <- paste(metadata$subject_id, metadata$visit, sep = "_")
   colnames(expression) <- metadata$sample_id
   rownames(metadata) <- NULL
-  metadata <- metadata[order(metadata$group, metadata$subject_id,
-                             match(metadata$visit, window_levels)),
-                       c("sample_id", "subject_id", "visit", "group", "n_spots")]
+  metadata <- metadata[
+    order(
+      metadata$group, metadata$subject_id,
+      match(metadata$visit, window_levels)
+    ),
+    c("sample_id", "subject_id", "visit", "group", "n_spots")
+  ]
   rownames(metadata) <- NULL
   list(expression = expression[, metadata$sample_id, drop = FALSE], metadata = metadata)
 }
@@ -190,6 +205,23 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
 #' it against the permutation null rather than in absolute terms. The
 #' smallest attainable p-value is 1 / (nperm + 1).
 #'
+#' @examples
+#' visits <- c("upper", "middle", "deep")
+#' metadata <- expand.grid(
+#'   visit = visits, subject_id = c("p1", "p2"),
+#'   group = c("a", "b"), stringsAsFactors = FALSE
+#' )
+#' metadata$sample_id <- paste0("s", seq_len(nrow(metadata)))
+#' expression <- rbind(
+#'   increase = rep(c(0, 1, 2), 4),
+#'   decrease = rep(c(2, 1, 0), 4),
+#'   rebound = rep(c(1, 0, 1), 4)
+#' )
+#' colnames(expression) <- metadata$sample_id
+#' agreement <- lot_topology_agreement(expression, metadata, visits,
+#'   center = "none", nperm = 0L
+#' )
+#' agreement$agreement
 #' @export
 lot_topology_agreement <- function(expression, metadata, visits,
                                    center = c("relative", "median", "mean", "none"),
@@ -198,18 +230,28 @@ lot_topology_agreement <- function(expression, metadata, visits,
   center <- match.arg(center)
   metadata <- as.data.frame(metadata)
   run <- function(md) {
-    l <- lot_create(expression = expression, metadata = md, assay = assay,
-                    visit_levels = visits, feature_type = "gene")
-    l <- lot_from_empirical(l, assay = assay, visits = visits, group_col = "group",
-                            visit_col = "visit", estimator = "empirical",
-                            overwrite = TRUE, verbose = FALSE)
-    l <- suppressWarnings(lot_compute_deltas(l, assay = assay, visits = visits,
-                                             overwrite = TRUE, center = center))
-    l <- lot_compute_thresholds(l, assay = assay, visits = visits, method = method,
-                                k = k, overwrite = TRUE, verbose = FALSE)
-    l <- lot_map_to_ots(l, assay = assay, visits = visits, overwrite = TRUE,
-                        verbose = FALSE)
-    o <- as.data.frame(l@ots)[, c("object_id", "group", "topology_label")]
+    l <- lot_create(
+      expression = expression, metadata = md, assay = assay,
+      visit_levels = visits, feature_type = "gene"
+    )
+    l <- lot_from_empirical(l,
+      assay = assay, visits = visits, group_col = "group",
+      visit_col = "visit", estimator = "empirical",
+      overwrite = TRUE, verbose = FALSE
+    )
+    l <- lot_compute_deltas(l,
+      assay = assay, visits = visits,
+      overwrite = TRUE, center = center
+    )
+    l <- lot_compute_thresholds(l,
+      assay = assay, visits = visits, method = method,
+      k = k, overwrite = TRUE, verbose = FALSE
+    )
+    l <- lot_map_to_ots(l,
+      assay = assay, visits = visits, overwrite = TRUE,
+      verbose = FALSE
+    )
+    o <- as.data.frame(lot_ots(l))[, c("object_id", "group", "topology_label")]
     w <- stats::reshape(o, idvar = "object_id", timevar = "group", direction = "wide")
     w <- w[stats::complete.cases(w), ]
     lab <- as.matrix(w[, -1, drop = FALSE])
@@ -239,8 +281,10 @@ lot_topology_agreement <- function(expression, metadata, visits,
       agree(run(md))
     }, numeric(1)))
   }
-  list(agreement = a, kappa = fleiss(lab), null = null,
-       z = if (length(null) > 1) (a - mean(null)) / stats::sd(null) else NA_real_,
-       p = if (length(null)) (sum(null >= a) + 1) / (length(null) + 1) else NA_real_,
-       labels = lab)
+  list(
+    agreement = a, kappa = fleiss(lab), null = null,
+    z = if (length(null) > 1) (a - mean(null)) / stats::sd(null) else NA_real_,
+    p = if (length(null)) (sum(null >= a) + 1) / (length(null) + 1) else NA_real_,
+    labels = lab
+  )
 }

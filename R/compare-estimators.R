@@ -60,117 +60,43 @@ methods::setMethod(
     ...,
     .names = NULL
   ) {
-    
-    objects <- c(
-      list(object),
-      list(...)
-    )
-    
-    valid_objects <- vapply(
-      objects,
-      function(current_object) {
-        methods::is(
-          current_object,
-          "LongOmicsTraj"
-        )
-      },
-      logical(1)
-    )
-    
-    if (!all(valid_objects)) {
-      stop(
-        "All inputs must be `LongOmicsTraj` objects.",
-        call. = FALSE
-      )
-    }
-    
-    if (length(objects) < 2L) {
-      stop(
-        "Provide at least two `LongOmicsTraj` objects.",
-        call. = FALSE
-      )
-    }
-    
-    if (is.null(.names)) {
-      .names <- paste0(
-        "estimator_",
-        seq_along(objects)
-      )
-    }
-    
-    if (
-      !is.character(.names) ||
-      length(.names) != length(objects) ||
-      anyNA(.names) ||
-      any(!nzchar(.names))
-    ) {
-      stop(
-        "`.names` must contain one non-empty label for each object.",
-        call. = FALSE
-      )
-    }
-    
-    if (anyDuplicated(.names)) {
-      stop(
-        "`.names` must contain unique estimator labels.",
-        call. = FALSE
-      )
-    }
-    
-    ots_list <- Map(
-      function(current_object, estimator_name) {
-        
-        ots_data <- as.data.frame(
-          lot_ots(current_object)
-        )
-        
-        if (nrow(ots_data) == 0L) {
-          stop(
-            "Each object must contain OTS assignments. ",
-            "Run `lot_map_to_ots()` first.",
-            call. = FALSE
-          )
-        }
-        
-        required_columns <- c(
-          "object_id",
-          "group",
-          "topology_label"
-        )
-        
-        missing_columns <- setdiff(
-          required_columns,
-          colnames(ots_data)
-        )
-        
-        if (length(missing_columns) > 0L) {
-          stop(
-            "OTS results are missing required columns: ",
-            paste(
-              missing_columns,
-              collapse = ", "
-            ),
-            call. = FALSE
-          )
-        }
-        
-        ots_data$estimator <- estimator_name
-        
-        ots_data
-      },
-      objects,
-      .names
-    )
-    
-    combined <- do.call(
-      rbind,
-      ots_list
-    )
-    
+    objects <- c(list(object), list(...))
+    labels <- .compare_input_names(objects, .names)
+    ots_list <- Map(.compare_ots_table, objects, labels)
+    combined <- do.call(rbind, ots_list)
     rownames(combined) <- NULL
-    
-    S4Vectors::DataFrame(
-      combined
-    )
+    S4Vectors::DataFrame(combined)
   }
 )
+
+.compare_input_names <- function(objects, labels) {
+  if (!all(vapply(objects, methods::is, logical(1), "LongOmicsTraj")))
+    stop("All inputs must be `LongOmicsTraj` objects.", call. = FALSE)
+  if (length(objects) < 2L)
+    stop("Provide at least two `LongOmicsTraj` objects.", call. = FALSE)
+  if (is.null(labels)) labels <- paste0("estimator_", seq_along(objects))
+  if (!is.character(labels) || length(labels) != length(objects) ||
+    anyNA(labels) || any(!nzchar(labels)))
+    stop("`.names` must contain one non-empty label for each object.", call. = FALSE)
+  if (anyDuplicated(labels))
+    stop("`.names` must contain unique estimator labels.", call. = FALSE)
+  labels
+}
+
+.compare_ots_table <- function(current_object, estimator_name) {
+  ots_data <- lot_ots(current_object)
+  if (!nrow(ots_data))
+    stop("Each object must contain OTS assignments. ",
+      "Run `lot_map_to_ots()` first.",
+      call. = FALSE
+    )
+  required <- c("object_id", "group", "topology_label")
+  missing <- setdiff(required, colnames(ots_data))
+  if (length(missing))
+    stop("OTS results are missing required columns: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  ots_data$estimator <- estimator_name
+  ots_data
+}

@@ -1,5 +1,5 @@
 test_that("lot_cluster_topology_score detects duplicated topologies", {
-  
+
   assignments <- data.frame(
     gene_id = paste0("G", 1:12),
     cluster = c(
@@ -16,49 +16,49 @@ test_that("lot_cluster_topology_score detects duplicated topologies", {
     ),
     stringsAsFactors = FALSE
   )
-  
+
   purity <- lot_cluster_purity(
     assignments,
     purity_threshold = 0.90
   )
-  
+
   score <- lot_cluster_topology_score(
     purity = purity,
     k = 3,
     bic = 125.4,
     minimum_cluster_size = 4
   )
-  
+
   expect_s3_class(
     score,
     "lot_cluster_topology_score"
   )
-  
+
   expect_equal(
     score$overall$requested_k,
     3L
   )
-  
+
   expect_equal(
     score$overall$observed_clusters,
     3L
   )
-  
+
   expect_equal(
     score$overall$unique_dominant_topologies,
     2L
   )
-  
+
   expect_equal(
     score$overall$duplicate_topology_count,
     1L
   )
-  
+
   expect_equal(
     score$overall$topology_coverage,
     2 / 3
   )
-  
+
   expect_equal(
     score$overall$BIC,
     125.4
@@ -67,7 +67,7 @@ test_that("lot_cluster_topology_score detects duplicated topologies", {
 
 
 test_that("topology coverage is one when all dominant labels differ", {
-  
+
   assignments <- data.frame(
     gene_id = paste0("G", 1:9),
     cluster = rep(
@@ -82,21 +82,21 @@ test_that("topology coverage is one when all dominant labels differ", {
     ),
     stringsAsFactors = FALSE
   )
-  
+
   purity <- lot_cluster_purity(
     assignments
   )
-  
+
   score <- lot_cluster_topology_score(
     purity,
     k = 3
   )
-  
+
   expect_equal(
     score$overall$topology_coverage,
     1
   )
-  
+
   expect_equal(
     score$overall$duplicate_topology_count,
     0L
@@ -105,12 +105,12 @@ test_that("topology coverage is one when all dominant labels differ", {
 
 
 test_that("lot_cluster_topology_score validates required columns", {
-  
+
   invalid_data <- data.frame(
     cluster = 1,
     group = "Withdrawal"
   )
-  
+
   expect_error(
     lot_cluster_topology_score(
       invalid_data

@@ -77,7 +77,7 @@
 #'   center = "median"
 #' )
 #'
-#' as.data.frame(centred@results$visit_centring)
+#' as.data.frame(lot_results(centred)$visit_centring)
 #'
 #' @rdname lot_compute_deltas
 #' @export
@@ -91,14 +91,13 @@ setMethod(
     overwrite = FALSE,
     center = c("none", "median", "mean", "relative")
   ) {
-
     center <- match.arg(center)
 
-    if (!overwrite && nrow(object@deltas) > 0) {
+    if (!overwrite && nrow(lot_deltas(object)) > 0) {
       stop("Deltas already exist. Use overwrite=TRUE.", call. = FALSE)
     }
 
-    vmm <- as.data.frame(object@vmm)
+    vmm <- lot_vmm(object)
 
     if (nrow(vmm) == 0) {
       stop("VMM is empty. Run a lot_from_* method first.", call. = FALSE)
@@ -111,7 +110,7 @@ setMethod(
       offset <- tapply(vmm$estimated_value, key, fun, na.rm = TRUE)
       vmm$estimated_value <- vmm$estimated_value - offset[key]
       parts <- strsplit(names(offset), "\r", fixed = TRUE)
-      object@results$visit_centring <- S4Vectors::DataFrame(
+      lot_results(object)$visit_centring <- S4Vectors::DataFrame(
         group = vapply(parts, `[`, character(1), 1L),
         visit = vapply(parts, `[`, character(1), 2L),
         method = center,
@@ -126,9 +125,13 @@ setMethod(
     vmm <- vmm[order(vmm$object_id, vmm$group, vmm$visit), ]
 
     # Compute deltas
-    delta_list <- split(vmm, list(vmm$object_id, vmm$group), drop = TRUE)
+    delta_list <- split(seq_len(nrow(vmm)),
+      list(vmm$object_id, vmm$group),
+      drop = TRUE
+    )
 
-    res <- lapply(delta_list, function(df) {
+    res <- lapply(delta_list, function(indices) {
+      df <- vmm[indices, , drop = FALSE]
 
       if (nrow(df) < 2) return(NULL)
 
@@ -159,7 +162,9 @@ setMethod(
       }
       if (length(groups) < 3L) {
         warning("center = \"relative\" with two groups uses their average ",
-                "shift as the shared shift.", call. = FALSE)
+          "shift as the shared shift.",
+          call. = FALSE
+        )
       }
       key <- paste(deltas$group, deltas$transition, sep = "\r")
       off <- tapply(deltas$delta_hat, key, stats::median, na.rm = TRUE)
@@ -170,7 +175,7 @@ setMethod(
       adj <- as.numeric(off) - shared[ot]
       names(adj) <- names(off)
       deltas$delta_hat <- deltas$delta_hat - adj[key]
-      object@results$visit_centring <- S4Vectors::DataFrame(
+      lot_results(object)$visit_centring <- S4Vectors::DataFrame(
         group = og,
         transition = ot,
         method = center,
@@ -179,7 +184,7 @@ setMethod(
       )
     }
 
-    object@deltas <- S4Vectors::DataFrame(deltas)
+    lot_deltas(object) <- S4Vectors::DataFrame(deltas)
 
     object
   }

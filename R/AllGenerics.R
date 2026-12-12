@@ -302,3 +302,54 @@ setGeneric(
     standardGeneric("lot_from_clusters")
   }
 )
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_mae<-", function(object, value) standardGeneric("lot_mae<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_vmm<-", function(object, value) standardGeneric("lot_vmm<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_deltas<-", function(object, value) standardGeneric("lot_deltas<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_thresholds<-", function(object, value) standardGeneric("lot_thresholds<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_ots<-", function(object, value) standardGeneric("lot_ots<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_relationships<-", function(object, value) standardGeneric("lot_relationships<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_results<-", function(object, value) standardGeneric("lot_results<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_cache", function(object) standardGeneric("lot_cache"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_cache<-", function(object, value) standardGeneric("lot_cache<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_settings", function(object) standardGeneric("lot_settings"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_settings<-", function(object, value) standardGeneric("lot_settings<-"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_history", function(object) standardGeneric("lot_history"))
+
+#' @rdname lot_accessors
+#' @export
+setGeneric("lot_history<-", function(object, value) standardGeneric("lot_history<-"))

@@ -10,14 +10,13 @@
 #' @rdname lot_query
 #' @export
 NOT <- function(x) {
-  
   if (!is.character(x)) {
     stop(
       "`NOT()` expects a character vector.",
       call. = FALSE
     )
   }
-  
+
   structure(
     list(
       exclude = x
@@ -40,46 +39,44 @@ NOT <- function(x) {
 #'
 #' @keywords internal
 .match_condition <- function(
-    actual,
-    condition
+  actual,
+  condition
 ) {
-  
   if (
     length(actual) == 0L ||
-    is.na(actual[[1L]])
+      is.na(actual[[1L]])
   ) {
     return(FALSE)
   }
-  
+
   if (inherits(condition, "lot_not")) {
     return(
       !(actual %in% condition$exclude)
     )
   }
-  
+
   if (is.character(condition)) {
     return(
       actual %in% condition
     )
   }
-  
+
   if (is.list(condition)) {
-    
     ok <- TRUE
-    
+
     if (!is.null(condition$include)) {
       ok <- ok &&
         actual %in% condition$include
     }
-    
+
     if (!is.null(condition$exclude)) {
       ok <- ok &&
         !(actual %in% condition$exclude)
     }
-    
+
     return(ok)
   }
-  
+
   stop(
     "Invalid condition. Use a character vector, `NOT()`, or ",
     "`list(include = ..., exclude = ...)`.",
@@ -102,10 +99,9 @@ NOT <- function(x) {
 #'
 #' @keywords internal
 .handle_cross_arm_query <- function(
-    df,
-    conditions
+  df,
+  conditions
 ) {
-  
   required <- c(
     "object_id",
     "object_type",
@@ -114,12 +110,12 @@ NOT <- function(x) {
     "estimator",
     "topology_label"
   )
-  
+
   missing_cols <- setdiff(
     required,
     colnames(df)
   )
-  
+
   if (length(missing_cols) > 0L) {
     stop(
       "OTS table is missing required columns: ",
@@ -130,18 +126,18 @@ NOT <- function(x) {
       call. = FALSE
     )
   }
-  
+
   if (
     !is.list(conditions) ||
-    is.null(names(conditions)) ||
-    any(!nzchar(names(conditions)))
+      is.null(names(conditions)) ||
+      any(!nzchar(names(conditions)))
   ) {
     stop(
       "`conditions` must be a named list with group names as names.",
       call. = FALSE
     )
   }
-  
+
   wide <- stats::reshape(
     df[
       ,
@@ -156,28 +152,27 @@ NOT <- function(x) {
     timevar = "group",
     direction = "wide"
   )
-  
+
   keep <- rep(
     TRUE,
     nrow(wide)
   )
-  
+
   for (arm in names(conditions)) {
-    
     column_name <- paste0(
       "topology_label.",
       arm
     )
-    
+
     if (!column_name %in% colnames(wide)) {
       keep <- rep(
         FALSE,
         nrow(wide)
       )
-      
+
       next
     }
-    
+
     keep <- keep &
       vapply(
         wide[[column_name]],
@@ -186,14 +181,13 @@ NOT <- function(x) {
         condition = conditions[[arm]]
       )
   }
-  
+
   ids <- wide$object_id[
     keep
   ]
-  
+
   df[
-    df$object_id %in% ids,
-    ,
+    df$object_id %in% ids, ,
     drop = FALSE
   ]
 }
@@ -251,65 +245,59 @@ methods::setMethod(
     conditions = NULL,
     estimator = NULL
   ) {
-    
     df <- as.data.frame(
-      object@ots
+      lot_ots(object)
     )
-    
+
     if (nrow(df) == 0L) {
       stop(
         "No OTS labels found. Run `lot_map_to_ots()` first.",
         call. = FALSE
       )
     }
-    
+
     if (!is.null(object_type)) {
       df <- df[
-        df$object_type %in% object_type,
-        ,
+        df$object_type %in% object_type, ,
         drop = FALSE
       ]
     }
-    
+
     if (!is.null(assay)) {
       df <- df[
-        df$assay %in% assay,
-        ,
+        df$assay %in% assay, ,
         drop = FALSE
       ]
     }
-    
+
     if (!is.null(estimator)) {
       df <- df[
-        df$estimator %in% estimator,
-        ,
+        df$estimator %in% estimator, ,
         drop = FALSE
       ]
     }
-    
+
     if (!is.null(group)) {
       df <- df[
-        df$group %in% group,
-        ,
+        df$group %in% group, ,
         drop = FALSE
       ]
     }
-    
+
     if (!is.null(topology)) {
       df <- df[
-        df$topology_label %in% topology,
-        ,
+        df$topology_label %in% topology, ,
         drop = FALSE
       ]
     }
-    
+
     if (!is.null(conditions)) {
       df <- .handle_cross_arm_query(
         df = df,
         conditions = conditions
       )
     }
-    
+
     S4Vectors::DataFrame(
       df
     )

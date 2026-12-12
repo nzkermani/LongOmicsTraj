@@ -2,7 +2,7 @@
 title: "LongOmicsTraj: a GLUCOLD example"
 author: "Nazanin Zounemat-Kermani"
 output:
-  rmarkdown::html_vignette:
+  BiocStyle::html_document:
     toc: true
     fig_caption: true
 vignette: >
@@ -27,7 +27,8 @@ knitr::opts_chunk$set(
   comment = "#>",
   fig.align = "center",
   message = FALSE,
-  warning = FALSE
+  warning = FALSE,
+  crop = FALSE
 )
 ```
 
@@ -89,11 +90,11 @@ data(
 #
 # Expression matrix:
 #   rows    = genes or molecular features
-#   columns = samples
+# Each column is one sample.
 expr_use <- lot_glucold_expression
 
 # Clinical metadata:
-#   rows = samples
+# Each row is one sample.
 #   required columns = sample_id, subject_id, visit, group
 #   sample_id values must match the expression-matrix column names
 meta_use <- lot_glucold_clinical

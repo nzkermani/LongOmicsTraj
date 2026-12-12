@@ -42,4 +42,11 @@ A pre-processed `LongOmicsTraj` object containing an integrated
 `MultiAssayExperiment` of 71 candidate and hypothesis-driven genes across
 longitudinal milestones from the GLUCOLD study.
 }
+\details{
+The derivation from the distributed processed CSV inputs is
+  recorded in `data-raw/make-glucold.R` in the source repository.
+  GEO probe processing and metadata mappings are documented in
+  `data-raw/prepare-glucold-inputs.R`. The fixed demonstration gene list
+  is the set of 71 gene IDs in the distributed expression CSV.
+}
 \keyword{datasets}

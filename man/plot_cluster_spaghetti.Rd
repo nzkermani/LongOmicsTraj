@@ -24,3 +24,11 @@ Creates one spaghetti plot per molecular-feature cluster. Individual
 feature trajectories are coloured by their Ordinal Trajectory State,
 while the cluster-level representative trajectory is shown in black.
 }
+\examples{
+data(lot_glucold_ots)
+visits <- c("Baseline", "6 Months", "30 Months")
+clustered <- lot_from_clusters(lot_glucold_ots, "transcriptomics",
+  visits = visits, k = 3L, overwrite = TRUE, verbose = FALSE
+)
+plots <- plot_cluster_spaghetti(clustered, "transcriptomics", visits, max_clusters = 1L)
+}

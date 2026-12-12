@@ -15,7 +15,7 @@ test_that("full pipeline is stable", {
   )
 
   expect_s4_class(res, "LongOmicsTraj")
-  expect_true(nrow(res@vmm) > 0)
+  expect_true(nrow(lot_vmm(res)) > 0)
 
   # ------------------------------------------------------------
   # 2. Deltas
@@ -27,7 +27,7 @@ test_that("full pipeline is stable", {
     overwrite = TRUE
   )
 
-  expect_true(nrow(res@deltas) > 0)
+  expect_true(nrow(lot_deltas(res)) > 0)
 
   # ------------------------------------------------------------
   # 3. Thresholds
@@ -39,7 +39,7 @@ test_that("full pipeline is stable", {
     overwrite = TRUE
   )
 
-  expect_true(nrow(res@thresholds) > 0)
+  expect_true(nrow(lot_thresholds(res)) > 0)
 
   # ------------------------------------------------------------
   # 4. OTS
@@ -50,9 +50,9 @@ test_that("full pipeline is stable", {
     overwrite = TRUE
   )
 
-  expect_true(nrow(res@ots) > 0)
+  expect_true(nrow(lot_ots(res)) > 0)
 
-  ots_df <- as.data.frame(res@ots)
+  ots_df <- as.data.frame(lot_ots(res))
 
   # ------------------------------------------------------------
   # 5. VALIDATION (THIS IS WHAT MATTERS)

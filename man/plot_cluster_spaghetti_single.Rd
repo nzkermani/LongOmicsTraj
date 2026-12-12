@@ -25,3 +25,11 @@ Individual feature trajectories are coloured by their Ordinal Trajectory
 State, while the representative cluster trajectory is displayed in
 black.
 }
+\examples{
+data(lot_glucold_ots)
+visits <- c("Baseline", "6 Months", "30 Months")
+clustered <- lot_from_clusters(lot_glucold_ots, "transcriptomics",
+  visits = visits, k = 3L, overwrite = TRUE, verbose = FALSE
+)
+plot_cluster_spaghetti_single(clustered, "cluster_1", "transcriptomics", visits)
+}
