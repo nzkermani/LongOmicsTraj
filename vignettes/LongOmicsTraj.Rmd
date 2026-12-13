@@ -119,15 +119,15 @@ does not by itself establish active maintenance.
 
 | Package | Repository | Main purpose | Fits a continuous trajectory model | Explicit state-pattern querying |
 |:--|:--|:--|:--:|:--:|
-| **LongOmicsTraj** | GitHub; Bioconductor submission | Estimate trajectories, encode OTS, query patterns and compare groups | Yes* | Yes |
-| **maSigPro** | Bioconductor | Regression-based differential time-course profiles | Yes | -- |
-| **timeOmics** | Bioconductor | Longitudinal multi-omics modelling, integration and clustering | Yes* | -- |
+| **LongOmicsTraj** | GitHub; Bioconductor submission | Estimate trajectories, encode OTS, query patterns and compare groups | ✓* | ✓ |
+| **maSigPro** | Bioconductor | Regression-based differential time-course profiles | ✓ | -- |
+| **timeOmics** | Bioconductor | Longitudinal multi-omics modelling, integration and clustering | ✓* | -- |
 | **TCseq** | Bioconductor | Differential analysis, clustering and visualisation | -- | -- |
 | **Mfuzz** | Bioconductor | Soft c-means clustering of temporal profiles | -- | -- |
 | **GRENITS** | Bioconductor | Regulatory network inference from time series | -- | -- |
 | **dtwclust** | CRAN | Time-series clustering with warping and shape-based methods | -- | -- |
 | **traj** | CRAN | Clustering using trajectory summary measures | -- | -- |
-| **TraMineR** | CRAN | Analysis and mining of categorical sequences | -- | Yes** |
+| **TraMineR** | CRAN | Analysis and mining of categorical sequences | -- | ✓** |
 
 *LongOmicsTraj also supports empirical visit means. The timeOmics vignette
 uses `lmms` for the modelling stage.
