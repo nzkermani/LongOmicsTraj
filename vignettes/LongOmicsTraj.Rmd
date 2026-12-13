@@ -34,43 +34,115 @@ and threshold. A flat state means that the estimated change falls within the
 chosen threshold. Statistical significance and biological equivalence require
 separate assessment.
 
-## Choosing among related packages
+## Comparison with related Bioconductor and CRAN packages
 
-The [CRAN Time Series task view](https://CRAN.R-project.org/view=TimeSeries)
-organises packages for temporal infrastructure, forecasting, dependence,
-smoothing and other time-series problems. The
-[CRAN Cluster task view](https://CRAN.R-project.org/view=Cluster) covers
-clustering and finite mixture models. Bioconductor provides further tools
-under [TimeCourse](https://bioconductor.org/packages/release/BiocViews.html#___TimeCourse),
+Longitudinal and time-course analysis is well served by Bioconductor and CRAN.
+LongOmicsTraj complements tools in four methodological areas. The
+[CRAN Time Series](https://CRAN.R-project.org/view=TimeSeries) and
+[Cluster](https://CRAN.R-project.org/view=Cluster) task views and the
+Bioconductor
+[TimeCourse](https://bioconductor.org/packages/release/BiocViews.html#___TimeCourse),
 [Clustering](https://bioconductor.org/packages/release/BiocViews.html#___Clustering)
-and [NetworkInference](https://bioconductor.org/packages/release/BiocViews.html#___NetworkInference).
-These resources address overlapping stages of an analysis. The table gives
-examples and explains where OTS can be used alongside them.
+and
+[NetworkInference](https://bioconductor.org/packages/release/BiocViews.html#___NetworkInference)
+biocViews provide broader collections of related methods.
 
-| Analysis goal | Packages to consider | Relationship to LongOmicsTraj |
-|---|---|---|
-| Time-series storage, indexing and forecasting | `zoo`, `xts`, `forecast`, listed in the CRAN Time Series task view | Consider these when time indexing or forecasting is the main objective. LongOmicsTraj encodes changes between ordered observed visits and supports cross-arm OTS queries. |
-| Model longitudinal effects and smooth trajectories | `nlme`, `lme4`, `mgcv` | These fit models with covariates, correlation or smooth terms. LongOmicsTraj can encode their visit-level estimates. Model specification and inferential checks remain part of the estimation stage. |
-| Group similar numerical trajectories | `cluster`, `flexmix`, `dtwclust`, covered by the CRAN Cluster task view | Use these for distance-based, mixture-based or time-warped clustering. LongOmicsTraj includes k-means/PAM and FlexMix workflows and measures the OTS composition and dominant-state purity of clusters. |
-| Find time-dependent expression differences | Bioconductor `maSigPro` | maSigPro uses regression to identify expression-profile differences. LongOmicsTraj's polynomial estimator uses a maSigPro-style formulation and encodes adjacent fitted changes. It does not reproduce the complete maSigPro selection workflow. |
-| Cluster omics temporal profiles | Bioconductor `TCseq`, `Mfuzz` | TCseq supports time-course analysis and clustering. Mfuzz implements soft c-means clustering. OTS can supplement a numerical clustering analysis by describing directional heterogeneity within a cluster. |
-| Infer gene regulatory relationships | Bioconductor `GENIE3` | GENIE3 infers regulatory networks from expression data. LongOmicsTraj groups and queries temporal states. Its OTS labels describe trajectories, and do not estimate regulatory edges. |
+- **Time-course modelling and differential dynamics.**
+  [maSigPro](https://bioconductor.org/packages/maSigPro) fits regression
+  models to identify features whose expression profiles differ over time
+  or between experimental groups.
+  [timeOmics](https://bioconductor.org/packages/timeOmics) integrates
+  longitudinal omics layers and clusters associated temporal profiles;
+  its documented workflow uses linear mixed-model splines through
+  `lmms` for upstream modelling.
+  [TCseq](https://bioconductor.org/packages/TCseq) provides differential
+  analysis of time-course sequencing data, clustering and visualisation.
+  These workflows primarily address temporal differences or profile
+  grouping, rather than the explicit cross-arm OTS queries provided here.
+  The historical package
+  [EBSeqHMM](https://bioconductor.org/packages/3.19/bioc/html/EBSeqHMM.html)
+  is a close conceptual precedent: it assigned genes to Up, Down or
+  equally expressed paths across ordered conditions using an
+  autoregressive hidden Markov model. It was deprecated in Bioconductor
+  3.19 and [removed in 3.20](https://bioconductor.org/about/removed-packages/).
+  Directional expression-path encoding should therefore not be regarded
+  as unique to LongOmicsTraj.
+- **Clustering of temporal profiles.**
+  [Mfuzz](https://bioconductor.org/packages/Mfuzz) applies soft c-means
+  clustering to omics time series. On CRAN,
+  [dtwclust](https://CRAN.R-project.org/package=dtwclust) clusters series
+  using dynamic time warping and other distance or shape-based methods,
+  and [traj](https://CRAN.R-project.org/package=traj) clusters longitudinal
+  trajectories using descriptive summary measures. Cluster memberships
+  depend on the dataset, scaling, distance and model. OTS can supplement
+  these analyses with a defined vocabulary of adjacent directional changes.
+  Comparisons across studies still require compatible visit definitions,
+  measurement scales and thresholds.
+- **Time-series and sequence analysis.**
+  The CRAN Time Series task view covers forecasting, dependence,
+  smoothing and state-space methods, among other topics. Many such tools
+  address different sampling designs and objectives from short replicated
+  omics time courses.
+  [TraMineR](https://CRAN.R-project.org/package=TraMineR) supports
+  categorical sequence analysis, including explicit event-subsequence
+  searches. Its input states or events must already have been defined;
+  it does not estimate quantitative omics trajectories.
+- **Network inference.**
+  [GRENITS](https://bioconductor.org/packages/GRENITS) infers regulatory
+  networks from time-series data using dynamic Bayesian networks and
+  variable selection. It models dependencies between features, whereas
+  LongOmicsTraj characterises and queries each feature's temporal pattern.
+  OTS membership does not establish a regulatory interaction.
 
-For clustering, the choice of distance, scaling and model determines which
-profiles are considered similar. Dynamic time warping is appropriate when
-alignment across time is part of the question. OTS preserve the specified
-visit sequence, which is useful when a response at a particular clinical visit
-matters. OTS discard within-state amplitude differences, so numerical
-trajectories should also be inspected. Threshold sensitivity can change state
-assignments, particularly for changes near a boundary.
+**Design intention and scope of LongOmicsTraj.** The package connects
+visit-level longitudinal estimation with symbolic sequence analysis.
+Estimates can be obtained using empirical means, linear mixed-effects
+models, generalised additive models or polynomial regression. Empirical
+means are visit-level summaries, rather than a fitted continuous curve.
+Adjacent estimated changes are thresholded as `up`, `flat` or `down`
+and concatenated into an Ordinal Trajectory State (OTS). A flat state
+indicates a change within the chosen threshold; it does not by itself
+establish statistical or biological equivalence.
 
-Package descriptions and methods are documented by
-[maSigPro](https://bioconductor.org/packages/maSigPro),
-[TCseq](https://bioconductor.org/packages/TCseq),
-[Mfuzz](https://bioconductor.org/packages/Mfuzz),
-[GENIE3](https://bioconductor.org/packages/GENIE3),
-[flexmix](https://CRAN.R-project.org/package=flexmix) and
-[dtwclust](https://CRAN.R-project.org/package=dtwclust).
+Choose LongOmicsTraj to retrieve features matching an explicit directional
+pattern, such as a transient peak or delayed response, combine pattern
+conditions across experimental arms, or compare state-pattern
+distributions between groups. Choose maSigPro or TCseq for their
+differential time-course workflows, timeOmics for longitudinal multi-omics
+integration, Mfuzz or dtwclust for profile clustering, and GRENITS for
+regulatory network reconstruction. TraMineR provides a broader toolkit
+when categorical sequences have already been constructed.
+
+The table describes the documented workflows of the packages above.
+Historical EBSeqHMM is discussed separately. Presence in a repository
+does not by itself establish active maintenance.
+
+| Package | Repository | Main purpose | Fits a continuous trajectory model | Explicit state-pattern querying |
+|:--|:--|:--|:--:|:--:|
+| **LongOmicsTraj** | GitHub; Bioconductor submission | Estimate trajectories, encode OTS, query patterns and compare groups | Yes* | Yes |
+| **maSigPro** | Bioconductor | Regression-based differential time-course profiles | Yes | -- |
+| **timeOmics** | Bioconductor | Longitudinal multi-omics modelling, integration and clustering | Yes* | -- |
+| **TCseq** | Bioconductor | Differential analysis, clustering and visualisation | -- | -- |
+| **Mfuzz** | Bioconductor | Soft c-means clustering of temporal profiles | -- | -- |
+| **GRENITS** | Bioconductor | Regulatory network inference from time series | -- | -- |
+| **dtwclust** | CRAN | Time-series clustering with warping and shape-based methods | -- | -- |
+| **traj** | CRAN | Clustering using trajectory summary measures | -- | -- |
+| **TraMineR** | CRAN | Analysis and mining of categorical sequences | -- | Yes** |
+
+*LongOmicsTraj also supports empirical visit means. The timeOmics vignette
+uses `lmms` for the modelling stage.
+
+**TraMineR supports user-specified event-subsequence searches, for example
+with `seqefsub()`, on previously defined categorical sequences. This is
+related to, but not identical to, exact OTS matching or Boolean cross-arm
+queries.
+
+Here, continuous trajectory modelling means fitting a quantitative
+feature-versus-time curve; network models and clustering of observed
+profiles are different tasks. A dash indicates that the capability is not
+a dedicated step in the documented workflow compared here. It does not
+imply that equivalent analyses could not be constructed using additional
+code.
 
 # Installation
 
