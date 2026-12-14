@@ -41,24 +41,25 @@
 #' @aliases lot_from_masigpro,LongOmicsTraj-method
 #'
 #' @examples
+#' # Fit two features while retaining all subjects and repeated visits.
 #' data("lot_glucold")
-#'
-#' visits <- c(
-#'   "Baseline",
-#'   "6 Months",
-#'   "30 Months"
-#' )
-#'
-#' fitted <- lot_from_empirical(
-#'   object = lot_glucold,
-#'   assay = "transcriptomics",
-#'   visits = visits,
-#'   overwrite = TRUE
-#' )
-#'
-#' utils::head(
-#'   as.data.frame(
-#'     lot_vmm(fitted)
-#'   )
-#' )
+#' visits <- c("Baseline", "6 Months", "30 Months")
+#' experiments <- MultiAssayExperiment::experiments(lot_mae(lot_glucold))
+#' se <- experiments[["transcriptomics"]][1:2, ]
+#' SummarizedExperiment::colData(se)$time <- c(
+#'     "Baseline" = 0, "6 Months" = 6, "30 Months" = 30
+#' )[as.character(SummarizedExperiment::colData(se)$visit)]
+#' example_object <- LongOmicsTraj(
+#'     mae = MultiAssayExperiment::MultiAssayExperiment(
+#'         experiments = list(transcriptomics = se)))
+#' empirical <- lot_from_empirical(example_object, "transcriptomics",
+#'     visits = visits, verbose = FALSE)
+#' mixed <- lot_from_lmm(example_object, "transcriptomics",
+#'     formula_fixed = y ~ group * visit + (1 | subject_id),
+#'     visits = visits, BPPARAM = BiocParallel::SerialParam(), verbose = FALSE)
+#' additive <- lot_from_gam(example_object, "transcriptomics",
+#'     formula_fixed = y ~ group * time, visits = visits, verbose = FALSE)
+#' polynomial <- lot_from_masigpro(example_object, "transcriptomics",
+#'     visits = visits, degree = 2L, verbose = FALSE)
+#' head(lot_vmm(empirical))
 NULL

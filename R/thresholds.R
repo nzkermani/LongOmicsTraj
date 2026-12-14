@@ -82,67 +82,84 @@
 #' @rdname lot_compute_thresholds
 #' @export
 methods::setMethod(
-  "lot_compute_thresholds",
-  "LongOmicsTraj",
-  function(
-    object,
-    assay,
-    method = c(
-      "fixed",
-      "global_mad",
-      "gene_mad",
-      "hybrid",
-      "quantile"
-    ),
-    delta_min = NULL,
-    k = 0.25,
-    prob = 0.75,
-    visits,
-    overwrite = FALSE,
-    verbose = TRUE
-  ) {
-    # Normalise options
-    stage <- .threshold_normalise_options(object, assay, method, visits, overwrite)
-    method <- stage$method
-    visits <- stage$visits
-    old_thresholds <- stage$old_thresholds
-    # Delta-driven threshold calculation
-    stage <- .threshold_delta_driven_threshold_calculation(object)
-    diff_mat <- stage$diff_mat
-    abs_diff_mat <- stage$abs_diff_mat
-    # Threshold statistics
-    stage <- .threshold_threshold_statistics(method, delta_min, k, prob, diff_mat, abs_diff_mat)
-    tau_g <- stage$tau_g
-    q_g <- stage$q_g
-    delta_min_0 <- stage$delta_min_0
-    delta_min <- stage$delta_min
-    tau_baseline <- stage$tau_baseline
-    q_baseline <- stage$q_baseline
-    tau_adjusted <- stage$tau_adjusted
-    q_adjusted <- stage$q_adjusted
-    delta_g <- stage$delta_g
-    # Build threshold results
-    stage <- .threshold_build_threshold_results(assay, method, delta_min, k, prob, diff_mat, tau_g, q_g, delta_min_0, tau_baseline, q_baseline, tau_adjusted, q_adjusted, delta_g)
-    new_thresholds <- stage$new_thresholds
-    # Assign threshold results
-    stage <- .threshold_assign_threshold_results(object, assay, overwrite, old_thresholds, new_thresholds)
-    object <- stage$object
-    lot_settings(object)[[paste0("threshold_", assay)]] <- list(
-      method = method, delta_min = delta_min,
-      delta_min_0 = delta_min_0, k = k, prob = prob, visits = visits, time = Sys.time()
-    )
-    lot_history(object) <- c(lot_history(object), list(list(
-      step = "lot_compute_thresholds",
-      assay = assay, method = method, n_features = nrow(diff_mat), n_adjacent_pairs = ncol(diff_mat),
-      time = Sys.time()
-    )))
-    if (isTRUE(verbose)) {
-      message(
-        "Computed ", method, " thresholds for assay '", assay, "' using ", nrow(diff_mat),
-        " objects and ", ncol(diff_mat), " transitions."
-      )
+    "lot_compute_thresholds",
+    "LongOmicsTraj",
+    function(
+        object,
+        assay,
+        method = c(
+            "fixed",
+            "global_mad",
+            "gene_mad",
+            "hybrid",
+            "quantile"
+        ),
+        delta_min = NULL,
+        k = 0.25,
+        prob = 0.75,
+        visits,
+        overwrite = FALSE,
+        verbose = TRUE
+    ) {
+        # Normalise options
+        stage <- .threshold_normalise_options(
+            object, assay, method, visits,
+            overwrite
+        )
+        method <- stage$method
+        visits <- stage$visits
+        old_thresholds <- stage$old_thresholds
+        # Delta-driven threshold calculation
+        stage <- .threshold_delta_driven_threshold_calculation(object)
+        diff_mat <- stage$diff_mat
+        abs_diff_mat <- stage$abs_diff_mat
+        # Threshold statistics
+        stage <- .threshold_threshold_statistics(
+            method, delta_min, k, prob,
+            diff_mat, abs_diff_mat
+        )
+        tau_g <- stage$tau_g
+        q_g <- stage$q_g
+        delta_min_0 <- stage$delta_min_0
+        delta_min <- stage$delta_min
+        tau_baseline <- stage$tau_baseline
+        q_baseline <- stage$q_baseline
+        tau_adjusted <- stage$tau_adjusted
+        q_adjusted <- stage$q_adjusted
+        delta_g <- stage$delta_g
+        # Build threshold results
+        stage <- .threshold_build_threshold_results(
+            assay, method, delta_min, k,
+            prob, diff_mat, tau_g, q_g, delta_min_0, tau_baseline, q_baseline,
+            tau_adjusted, q_adjusted, delta_g
+        )
+        new_thresholds <- stage$new_thresholds
+        # Assign threshold results
+        stage <- .threshold_assign_threshold_results(
+            object, assay, overwrite,
+            old_thresholds, new_thresholds
+        )
+        object <- stage$object
+        lot_settings(object)[[paste0("threshold_", assay)]] <- list(
+            method = method, delta_min = delta_min,
+            delta_min_0 = delta_min_0, k = k, prob = prob, visits = visits,
+            time = Sys.time()
+        )
+        lot_history(object) <- c(lot_history(object), list(list(
+            step = "lot_compute_thresholds",
+            assay = assay, method = method, n_features = nrow(diff_mat),
+            n_adjacent_pairs = ncol(diff_mat),
+            time = Sys.time()
+        )))
+        if (isTRUE(verbose)) {
+            message(
+                "Computed ", method, " thresholds for assay '", assay,
+                    "' using ",
+                nrow(diff_mat),
+                " objects and ", ncol(diff_mat), " transitions."
+            )
+        }
+        methods::validObject(object)
+        object
     }
-    methods::validObject(object)
-    object
-  }
 )
