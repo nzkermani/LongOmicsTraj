@@ -2,17 +2,23 @@
 % Please edit documentation in R/print-summary.R
 \name{print.lot_summary}
 \alias{print.lot_summary}
+\alias{show,lot_summary-method}
 \title{Print a LongOmicsTraj summary}
 \usage{
 \method{print}{lot_summary}(x, ...)
+
+\S4method{show}{lot_summary}(object)
 }
 \arguments{
 \item{x}{A `lot_summary` object.}
 
+\item{object}{A `lot_summary` object.}
+
 \item{...}{Additional arguments, currently ignored.}
 }
 \value{
-The summary object, returned invisibly.
+`print()` returns the summary invisibly; `show()` returns
+`NULL` invisibly.
 }
 \description{
 Print a LongOmicsTraj summary
