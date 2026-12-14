@@ -16,14 +16,11 @@
 
 .print_summary_assays <- function(x) {
     entries <- if (nrow(x$assay_summary)) {
-        with(
-            x$assay_summary,
-            sprintf(
-                "  %-18s %5d features \u00d7 %4d samples\n",
-                assay,
-                features,
-                samples
-            )
+        sprintf(
+            "  %-18s %5d features \u00d7 %4d samples\n",
+            x$assay_summary$assay,
+            x$assay_summary$features,
+            x$assay_summary$samples
         )
     } else {
         "  None\n"
