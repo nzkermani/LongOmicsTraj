@@ -1,5 +1,37 @@
 # Review of the remaining BiocCheck notes
 
+## Current follow-up revision
+
+The follow-up refactors all eleven previously identified functions at or
+above 100 lines. The source audit now finds a maximum of 98 lines, and no
+function spans 100 lines. A CI audit enforces this boundary. Functions above
+50 lines still trigger the advisory style recommendation; that note is not
+claimed to have disappeared.
+
+Vignette R chunks now use four-space formatting. Ordinary prose and long
+chunk headers were wrapped or moved into knitr option templates. Only intact
+URLs and Markdown comparison-table rows remain above 80 source characters.
+The disabled external-data templates were corrected to valid R syntax; they
+remain disabled because they require user-supplied inputs.
+
+The maintainer chose GPL (>= 3). DESCRIPTION now records that choice and
+BiocType: Software, with Software removed from biocViews. Version is 0.99.4.
+
+Subscription has been submitted according to the maintainer. Email confirmation
+is still awaiting confirmation; do not claim verified membership yet.
+
+Regression comparisons with the previous implementation match for all four
+centring modes, cluster centres and memberships, OTS evaluation tables, summary
+selection, all five threshold rules, spatial pseudobulk output, FlexMix model
+selection and result tables, and trajectory plot-layer data. The vignette
+formatting audit preserves 63 chunk expression trees apart from explicit
+single-statement braces; all six moved figure-option sets retain their values.
+Targeted tests pass under the local R 4.5 compatibility environment. New R 4.6
+validation results are recorded in PR #9; the completed validation below is historical evidence
+for the preceding source commit and must not be presented as a new run.
+
+## Previous validated revision and its note disposition
+
 Reviewed against the [reviewer's checklist](https://github.com/Bioconductor/BiocContributions/issues/125#issuecomment-7328399107).
 This is a disposition record, not a claim that every reviewer request is closed.
 
@@ -32,11 +64,12 @@ The reviewer generally permits code-style exceptions, but makes a stronger,
 specific request about long functions. Proposed exceptions are requests for
 acceptance, not acceptance already granted.
 
-## Function-length work still open
+## Previous function-length inventory (now refactored)
 
 The original 1,462-line function has been decomposed. OTS mapping, GAM fitting,
 empirical aggregation and spaghetti plotting now have separately tested stages.
-The following remaining spans still need review and further decomposition.
+The following spans identified the eleven functions targeted by the current
+refactoring. They are historical measurements, not the current lengths.
 Line numbers refer to the validated source commit; S4 methods are named by
 their generic rather than the checker's anonymous-function label.
 
@@ -131,11 +164,12 @@ addressed.
 
 ## Scope and submission status
 
-This document changes no package code, data, examples or vignette source.
-The review/ directory is excluded by .Rbuildignore. The validation evidence
-above applies to the identified package-source commit; a documentation-only
-commit is not represented as a new test run.
+The review/ directory is excluded by .Rbuildignore. The current follow-up
+changes package code, metadata and vignette source, so it requires a new
+validation run. The successful run listed above applies only to its identified
+previous source commit.
 
-Keep the PR as a draft. Do not post the response as complete, merge into main
+Keep the PR as a draft until the new validation is complete. Do not post the
+response as complete, merge into main
 or update staging until the open requests have been addressed or explicitly
 accepted by the reviewer.

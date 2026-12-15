@@ -132,31 +132,10 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
             )
         }
     }
-    if (is.null(window_col) == is.null(depth_col)) {
-        stop("Give exactly one of `window_col` or `depth_col`.", call. = FALSE)
-    }
-    if (!is.null(depth_col)) {
-        if (is.null(breaks) || is.null(window_levels) || length(
-            window_levels
-        ) != length(breaks) - 1L) {
-            stop(
-                "With `depth_col`, give `breaks` and one ",
-                "`window_levels` label per interval.",
-                call. = FALSE
-            )
-        }
-        window <- as.character(cut(spots[[depth_col]],
-            breaks = breaks, labels = window_levels,
-            include.lowest = TRUE
-        ))
-    } else {
-        window <- as.character(spots[[window_col]])
-        if (is.null(window_levels)) {
-            stop("Give `window_levels` (window labels in depth order).",
-                call. = FALSE
-            )
-        }
-    }
+    stage <- .spatial_assign_windows(spots, window_col, depth_col, breaks,
+        window_levels)
+    window <- stage$window
+    window_levels <- stage$window_levels
     keep <- !is.na(window) & window %in% window_levels
     section <- as.character(spots[[section_col]])
     group <- as.character(spots[[group_col]])

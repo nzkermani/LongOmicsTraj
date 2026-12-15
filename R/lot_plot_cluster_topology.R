@@ -195,59 +195,16 @@ lot_plot_cluster_topology <- function(
     )
     value_type <- stage$value_type
     sort_by <- stage$sort_by
-    # Check required clustering results
-    .topology_plot_check_required_clustering_results(object)
-    # Extract plotting tables
-    stage <- .topology_plot_extract_plotting_tables(object)
-    assignments <- stage$assignments
-    cluster_trajectories <- stage$cluster_trajectories
-    ots_distribution <- stage$ots_distribution
-    purity_data <- stage$purity_data
-    feature_trajectories <- stage$feature_trajectories
-    # Select the study group
-    stage <- .topology_plot_select_the_study_group(
-        group, assignments,
-        cluster_trajectories, ots_distribution, purity_data
-    )
+    stage <- .topology_select_data(object, group, clusters)
     group <- stage$group
-    purity_data <- stage$purity_data
     assignments <- stage$assignments
     cluster_trajectories <- stage$cluster_trajectories
     ots_distribution <- stage$ots_distribution
-    # Select clusters
-    stage <- .topology_plot_select_clusters(clusters, purity_data)
-    available_clusters <- stage$available_clusters
-    # Subset cluster tables
-    stage <- .topology_plot_subset_cluster_tables(
-        assignments,
-        cluster_trajectories, ots_distribution, purity_data, available_clusters
-    )
     purity_data <- stage$purity_data
-    assignments <- stage$assignments
-    cluster_trajectories <- stage$cluster_trajectories
-    ots_distribution <- stage$ots_distribution
-    # Order clusters
-    stage <- .topology_plot_order_clusters(sort_by, purity_data)
-    purity_data <- stage$purity_data
-    # Create cluster labels
-    stage <- .topology_plot_create_cluster_labels(purity_data)
-    purity_lookup <- stage$purity_lookup
-    cluster_label_levels <- stage$cluster_label_levels
-    # Join trajectory annotations
-    stage <- .topology_plot_join_trajectory_annotations(
-        assignments,
-        cluster_trajectories, ots_distribution, feature_trajectories,
-        purity_lookup
-    )
-    cluster_trajectories <- stage$cluster_trajectories
-    ots_distribution <- stage$ots_distribution
     feature_trajectories <- stage$feature_trajectories
-    # Prepare plotting scales
-    stage <- .topology_plot_prepare_plotting_scales(
-        value_type,
+    stage <- .topology_annotate_data(sort_by, purity_data, assignments,
         cluster_trajectories, ots_distribution, feature_trajectories,
-        cluster_label_levels
-    )
+        value_type)
     cluster_trajectories <- stage$cluster_trajectories
     ots_distribution <- stage$ots_distribution
     feature_trajectories <- stage$feature_trajectories

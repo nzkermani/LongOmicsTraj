@@ -3,10 +3,20 @@
 [Bioconductor review #125](https://github.com/Bioconductor/BiocContributions/issues/125)
 
 This is an unposted working response for resolve-bioccheck-notes.
-The validated package source passed its checks, but this is not a completed
-review response. See [the remaining-note disposition](bioccheck-notes.md).
-Long functions, some documentation formatting, subscription confirmation and
-the metadata questions below remain open.
+
+Current follow-up: the eleven 100+-line functions have been refactored; the
+maximum parsed source span is now 98 lines. Ordinary vignette formatting has
+been cleaned up, and the maintainer chose GPL (>= 3). BiocType: Software has
+been added and Software removed from biocViews. Version is 0.99.4. New R 4.6
+validation is pending. Subscription has been submitted; email confirmation
+still needs to be confirmed. The evidence below describes the previous
+validated source commit and its historical open-item inventory.
+
+Follow-up validation results are recorded in PR #9. The earlier successful
+run below remains evidence for its identified preceding source commit; it
+must not be attributed to version 0.99.4. Subscription confirmation remains
+pending. Do not post this draft until the current checks and confirmation
+have been reviewed.
 
 | Review item | Changes and evidence |
 |---|---|
@@ -39,17 +49,16 @@ The printing, diagnostic-paste and donttest notes no longer appear.
 [The detailed disposition](bioccheck-notes.md) distinguishes the NEWS
 source-tree false positive and proposed layout exceptions from work still open.
 
-The literal-line request remains open: 77 functions exceed 50 lines, the
-longest is 143 lines, and eleven functions still span at least 100 lines.
-A separate count of at most 48 statements is not an exemption from the
-reviewer's explicit request concerning literal lines. Some vignette code and
-prose formatting can also still be improved. Mailing-list subscription awaits
-maintainer confirmation.
+The current source audit finds no function at or above 100 lines; its maximum
+is 98. All eleven previously identified 100+-line functions were refactored
+into named stages with explicit inputs and outputs. The advisory 50-line
+style note may remain. Ordinary vignette code/prose formatting is complete;
+intact URLs, comparison-table rows and generated help retain their layouts.
+Subscription has been submitted and awaits confirmation of the email step.
 
-Separate unchecked requests also need resolution: justify the existing GPL-3
-licensing choice or obtain a decision on the requested alternative; and
-address the missing BiocType field while Software remains in biocViews.
-No licensing intent is assumed.
+The maintainer explicitly chose GPL (>= 3), and DESCRIPTION now records that
+choice. BiocType: Software has been added and Software removed from biocViews
+as requested. These metadata changes are implemented in version 0.99.4.
 
-Do not post this draft as a completed response until these items have been
-resolved or explicitly accepted. Main and staging remain unchanged.
+Do not post this draft as a completed response until the current checks and subscription confirmation have been
+reviewed. Main and staging remain unchanged.

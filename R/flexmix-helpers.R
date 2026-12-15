@@ -245,81 +245,11 @@
     expression_matrix, metadata_group, visit_time
 ) {
     if (trajectory_source == "estimated") {
-        vmm_data <- as.data.frame(lot_vmm(object))
-        if (nrow(vmm_data) == 0L) {
-            stop("No estimated trajectories were found in `lot_vmm(object)`. ",
-                "Run a trajectory estimator first or use ",
-                "`trajectory_source = \"mean\"`.",
-                call. = FALSE
-            )
-        }
-        required_vmm_columns <- c(
-            "object_id", "assay", "group", "visit",
-            "estimated_value"
-        )
-        missing_vmm_columns <- setdiff(required_vmm_columns, colnames(vmm_data))
-        if (length(missing_vmm_columns) > 0L) {
-            stop("The estimated trajectories are missing: ",
-                paste(missing_vmm_columns,
-                    collapse = ", "
-                ),
-                call. = FALSE
-            )
-        }
-        keep_vmm <- as.character(vmm_data$assay) == assay & as.character(
-            vmm_data$group) ==
-            group & as.character(vmm_data$visit) %in% visits
-        vmm_data <- vmm_data[keep_vmm, , drop = FALSE]
-        if (nrow(vmm_data) == 0L) {
-            stop("No estimated trajectories were found for assay `", assay,
-                "`, group `",
-                group, "` and the requested visits.",
-                call. = FALSE
-            )
-        }
-        if ("estimator" %in% colnames(vmm_data)) {
-            available_estimators <- sort(unique(as.character(
-                vmm_data$estimator[!is.na(vmm_data$estimator)])))
-            available_estimators <- available_estimators[nzchar(
-                available_estimators)]
-            if (!is.null(trajectory_estimator)) {
-                if (!is.character(trajectory_estimator) || length(
-                    trajectory_estimator) !=
-                    1L || is.na(trajectory_estimator) || !nzchar(
-                        trajectory_estimator)) {
-                    stop(
-                        "`trajectory_estimator` must be one non-empty ",
-                        "character ",
-                        "string.",
-                        call. = FALSE
-                    )
-                }
-                if (!trajectory_estimator %in% available_estimators) {
-                    stop("Trajectory estimator `", trajectory_estimator,
-                        "` was not found. Available estimators: ",
-                        paste(available_estimators, collapse = ", "),
-                        call. = FALSE
-                    )
-                }
-                vmm_data <- vmm_data[as.character(
-                    vmm_data$estimator) == trajectory_estimator, ,
-                    drop = FALSE
-                ]
-            } else if (length(available_estimators) > 1L) {
-                stop("Multiple trajectory estimators are available: ",
-                    paste(available_estimators,
-                        collapse = ", "
-                    ), ". Select one using `trajectory_estimator`.",
-                    call. = FALSE
-                )
-            } else if (length(available_estimators) == 1L) {
-                trajectory_estimator <- available_estimators[[1L]]
-            }
-        } else if (!is.null(trajectory_estimator)) {
-            stop("`lot_vmm(object)` does not contain an `estimator` column.",
-                call. = FALSE
-            )
-        }
+        stage <- .flexmix_estimated_input(object, assay, group, visits)
+        vmm_data <- stage$vmm_data
+        stage <- .flexmix_filter_estimator(vmm_data, trajectory_estimator)
+        vmm_data <- stage$vmm_data
+        trajectory_estimator <- stage$trajectory_estimator
         trajectory_data <- data.frame(
             gene_id = as.character(vmm_data$object_id),
             visit = as.character(vmm_data$visit),

@@ -89,56 +89,7 @@ lot_plot_trajectory <- function(
         .trajectory_add_ots_labels_to_facets_when_one_group_is_selected(
         object, features, groups, estimator)
     feature_labels <- stage$feature_labels
-    p <- ggplot2::ggplot()
-    if (isTRUE(show_subjects)) {
-        p <- p + ggplot2::geom_line(
-            data = expression_long, ggplot2::aes(
-                x = .data$visit,
-                y = .data$value, group = interaction(.data$group,
-                    .data$subject_id),
-                colour = .data$group
-            ),
-            alpha = 0.12, linewidth = 0.3, show.legend = FALSE
-        )
-    }
-    if (summary != "mean") {
-        p <- p + ggplot2::geom_errorbar(data = summary_data, ggplot2::aes(
-            x = .data$visit,
-            ymin = .data$lower, ymax = .data$upper, colour = .data$group
-        ), width = 0.08, linewidth = 0.45)
-    }
-    number_of_groups <- dplyr::n_distinct(expression_long$group)
-    subtitle_text <- paste0(length(features), if (length(features) == 1L) {
-        " molecular feature across "
-    } else {
-        " molecular features across "
-    }, number_of_groups, if (number_of_groups == 1L) {
-        " group"
-    } else {
-        " groups"
-    })
-    p + ggplot2::geom_line(data = summary_data, ggplot2::aes(
-        x = .data$visit, y = .data$mean_value,
-        group = .data$group, colour = .data$group
-    ), linewidth = 1) + ggplot2::geom_point(
-        data = summary_data,
-        ggplot2::aes(x = .data$visit, y = .data$mean_value,
-            colour = .data$group),
-        size = 2
-    ) +
-        ggplot2::facet_wrap(
-            facets = ggplot2::vars(.data$feature), scales = facet_scales,
-            ncol = ncol, labeller = ggplot2::as_labeller(feature_labels)
-        ) + ggplot2::labs(
-            title = "Longitudinal molecular trajectories",
-            subtitle = subtitle_text, x = "Visit", y = "Expression",
-                colour = "Group"
-        ) + ggplot2::theme_bw(base_size = 11) +
-        ggplot2::theme(
-            plot.title = ggplot2::element_text(face = "bold"),
-            strip.text = ggplot2::element_text(face = "bold"),
-            axis.text.x = ggplot2::element_text(angle = 30, hjust = 1),
-            panel.grid.minor = ggplot2::element_blank(),
-            legend.position = "bottom"
-        )
+    .trajectory_render_plot(expression_long, summary_data, features,
+        show_subjects, summary, facet_scales, ncol, feature_labels)
+
 }

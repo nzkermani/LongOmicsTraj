@@ -19,6 +19,8 @@ jobs:
         with:
           r-version: "4.6"
           use-public-rspm: true
+      - name: Audit literal function lengths
+        run: Rscript review/audit-function-spans.R
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
