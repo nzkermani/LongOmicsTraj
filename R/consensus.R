@@ -51,45 +51,52 @@
 #' @rdname lot_consensus
 #' @export
 methods::setMethod(
-  "lot_consensus",
-  signature(
-    x = "DFrame"
-  ),
-  function(
-    x,
-    min_agreement = 2L,
-    mode = c(
-      "strict",
-      "majority"
-    )
-  ) {
-    # Normalise options
-    stage <- .consensus_normalise_options(min_agreement, mode)
-    mode <- stage$mode
-    min_agreement <- stage$min_agreement
-    # Validate assignment schema
-    stage <- .consensus_validate_assignment_schema(x)
-    df <- stage$df
-    # Select complete assignments
-    stage <- .consensus_select_complete_assignments(df)
-    df <- stage$df
-    # Construct consensus matrix
-    stage <- .consensus_construct_consensus_matrix(df)
-    wide <- stage$wide
-    topology_matrix <- stage$topology_matrix
-    # Evaluate feature agreement
-    stage <- .consensus_evaluate_feature_agreement(min_agreement, mode, topology_matrix)
-    consensus_result <- stage$consensus_result
-    result <- data.frame(object_id = as.character(wide$object_id), consensus_topology = vapply(
-      consensus_result,
-      function(item) {
-        item$consensus_topology
-      }, character(1)
-    ), agreement_count = vapply(consensus_result, function(item) {
-      item$agreement_count
-    }, integer(1)), n_available = vapply(consensus_result, function(item) {
-      item$n_available
-    }, integer(1)), stringsAsFactors = FALSE)
-    S4Vectors::DataFrame(result)
-  }
+    "lot_consensus",
+    signature(
+        x = "DFrame"
+    ),
+    function(
+        x,
+        min_agreement = 2L,
+        mode = c(
+            "strict",
+            "majority"
+        )
+    ) {
+        # Normalise options
+        stage <- .consensus_normalise_options(min_agreement, mode)
+        mode <- stage$mode
+        min_agreement <- stage$min_agreement
+        # Validate assignment schema
+        stage <- .consensus_validate_assignment_schema(x)
+        df <- stage$df
+        # Select complete assignments
+        stage <- .consensus_select_complete_assignments(df)
+        df <- stage$df
+        # Construct consensus matrix
+        stage <- .consensus_construct_consensus_matrix(df)
+        wide <- stage$wide
+        topology_matrix <- stage$topology_matrix
+        # Evaluate feature agreement
+        stage <- .consensus_evaluate_feature_agreement(
+            min_agreement, mode,
+            topology_matrix
+        )
+        consensus_result <- stage$consensus_result
+        result <- data.frame(
+            object_id = as.character(wide$object_id),
+            consensus_topology = vapply(
+                consensus_result,
+                function(item) {
+                    item$consensus_topology
+                }, character(1)
+            ), agreement_count = vapply(consensus_result, function(item) {
+                item$agreement_count
+            }, integer(1)), n_available = vapply(consensus_result, function(
+                item) {
+                item$n_available
+            }, integer(1)), stringsAsFactors = FALSE
+        )
+        S4Vectors::DataFrame(result)
+    }
 )

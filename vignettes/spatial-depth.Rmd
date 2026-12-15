@@ -8,7 +8,13 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(crop = FALSE, collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.6)
+knitr::opts_chunk$set(
+    crop = FALSE,
+    collapse = TRUE,
+    comment = "#>",
+    fig.width = 7,
+    fig.height = 3.6
+)
 ```
 
 Many tissues are organised along a depth axis: cortical layers, the epidermis,
@@ -28,13 +34,16 @@ The workflow has five steps, each one function call:
 
 1. **Pick a reliable depth map** with `lot_consensus_restart()`.
 2. **Build depth-window pseudobulk** with `lot_spatial_pseudobulk()`.
-3. **Check that depth patterns replicate across donors** with `lot_topology_agreement()`.
-4. **Label every gene's depth pattern** with the standard LongOmicsTraj workflow, using `center = "relative"`.
+3. **Check that depth patterns replicate across donors** with
+    `lot_topology_agreement()`.
+4. **Label every gene's depth pattern** with the standard LongOmicsTraj
+    workflow, using `center = "relative"`.
 5. **Find genes whose depth pattern differs between groups** with `lot_query()`.
 
 ## What you need
 
-* A **count matrix** (genes × spots or cells), from Visium, Xenium, CosMx, MERFISH or similar.
+* A **count matrix** (genes × spots or cells), from Visium, Xenium, CosMx,
+    MERFISH or similar.
 * A **depth coordinate or layer label for every spot**. Any method works: GASTON
   isodepth, Belayer, distance from a tissue boundary, or annotated layers.
   If your depth model has random restarts, keep all of them for step 1.
@@ -58,32 +67,55 @@ cortex data:
 suppressPackageStartupMessages(library(LongOmicsTraj))
 set.seed(42)
 donors <- c("H1", "H2", "H3", "D1", "D2", "D3")
-G <- 150; genes <- c(paste0("gene", 1:(G - 10)), paste0("MT-", 1:10))
+G <- 150
+genes <- c(paste0("gene", 1:(G - 10)), paste0("MT-", 1:10))
 step <- 0.6
-up1 <- sample(c(-1, 0, 1), G, TRUE, c(0.15, 0.7, 0.15))             # upper -> deep
-up2 <- ifelse(runif(G) < 0.5, -1, sample(c(0, 1), G, TRUE, c(0.8, 0.2)))  # deep -> WM: many fall
-up1[(G - 9):G] <- 0; up2[(G - 9):G] <- 0                             # MT genes flat
-disease_genes <- which(up1 == 0 & up2 == 0)[1:20]                    # flat in health ...
-base <- rnorm(G, 0, 0.8); base[(G - 9):G] <- 1
+up1 <- sample(c(-1, 0, 1), G, TRUE, c(0.15, 0.7, 0.15)) # upper -> deep
+# deep -> WM: many fall
+up2 <- ifelse(runif(G) < 0.5, -1, sample(c(0, 1), G, TRUE, c(0.8, 0.2)))
+up1[(G - 9):G] <- 0
+up2[(G - 9):G] <- 0 # MT genes flat
+disease_genes <- which(up1 == 0 & up2 == 0)[1:20] # flat in health ...
+base <- rnorm(G, 0, 0.8)
+base[(G - 9):G] <- 1
 
-spots <- list(); counts <- list()
-for (d in donors) for (s in 1:2) {
-  xy <- expand.grid(x = 1:20, y = 1:20)
-  depth <- (xy$y - 1) / 19 + 0.05 * sin(xy$x / 3)                    # gently curved layers
-  depth <- pmin(pmax(depth, 0), 1)
-  w <- cut(depth, c(-Inf, 1/3, 2/3, Inf), labels = FALSE)
-  eff2 <- up2
-  if (startsWith(d, "D")) eff2[disease_genes] <- 1                    # ... rise into WM in disease
-  logmu <- base + step * (outer(rep(1, G), w >= 2) * up1 + outer(rep(1, G), w >= 3) * eff2)
-  if (d == "H2") logmu[(G - 9):G, w == 1] <- logmu[(G - 9):G, w == 1] + 3.5   # MT burst
-  id <- paste0(d, "_s", s, "_", seq_len(nrow(xy)))
-  counts[[length(counts) + 1]] <- matrix(rpois(G * nrow(xy), 3 * exp(logmu)), G,
-                                         dimnames = list(genes, id))
-  spots[[length(spots) + 1]] <- data.frame(section = paste0(d, "_s", s), donor = d,
-                                           condition = ifelse(startsWith(d, "H"), "Healthy", "Disease"),
-                                           true_depth = depth, row.names = id)
+spots <- list()
+counts <- list()
+for (d in donors) {
+    for (s in 1:2) {
+        xy <- expand.grid(x = 1:20, y = 1:20)
+        depth <- (xy$y - 1) / 19 + 0.05 * sin(xy$x / 3) # gently curved layers
+        depth <- pmin(pmax(depth, 0), 1)
+        w <- cut(depth, c(-Inf, 1 / 3, 2 / 3, Inf), labels = FALSE)
+        eff2 <- up2
+        if (startsWith(d, "D")) {
+            eff2[disease_genes] <- 1
+        } # ... rise into WM in disease
+        logmu <- base +
+            step *
+                (outer(rep(1, G), w >= 2) *
+                    up1 +
+                    outer(rep(1, G), w >= 3) * eff2)
+        if (d == "H2") {
+            logmu[(G - 9):G, w == 1] <- logmu[(G - 9):G, w == 1] + 3.5
+        } # MT burst
+        id <- paste0(d, "_s", s, "_", seq_len(nrow(xy)))
+        counts[[length(counts) + 1]] <- matrix(
+            rpois(G * nrow(xy), 3 * exp(logmu)),
+            G,
+            dimnames = list(genes, id)
+        )
+        spots[[length(spots) + 1]] <- data.frame(
+            section = paste0(d, "_s", s),
+            donor = d,
+            condition = ifelse(startsWith(d, "H"), "Healthy", "Disease"),
+            true_depth = depth,
+            row.names = id
+        )
+    }
 }
-counts <- do.call(cbind, counts); spots <- do.call(rbind, spots)
+counts <- do.call(cbind, counts)
+spots <- do.call(rbind, spots)
 dim(counts)
 ```
 
@@ -101,14 +133,19 @@ columns are the depth coordinates your tool returned for each restart.
 
 ```{r restarts}
 pick <- lapply(split(seq_len(nrow(spots)), spots$section), function(i) {
-  t <- spots$true_depth[i]
-  restarts <- cbind(sapply(1:7, function(r) t + rnorm(length(t), 0, 0.04)),
-                    folded_1 = abs(t - 0.5), folded_2 = abs(t - 0.45),
-                    flipped = 1 - t + rnorm(length(t), 0, 0.04))
-  res <- lot_consensus_restart(restarts)
-  depth <- restarts[, res$best]
-  if (stats::cor(depth, t, method = "spearman") < 0) depth <- 1 - depth   # orient (see note)
-  data.frame(spot = rownames(spots)[i], depth = depth, chosen = res$best)
+    t <- spots$true_depth[i]
+    restarts <- cbind(
+        sapply(1:7, function(r) t + rnorm(length(t), 0, 0.04)),
+        folded_1 = abs(t - 0.5),
+        folded_2 = abs(t - 0.45),
+        flipped = 1 - t + rnorm(length(t), 0, 0.04)
+    )
+    res <- lot_consensus_restart(restarts)
+    depth <- restarts[, res$best]
+    if (stats::cor(depth, t, method = "spearman") < 0) {
+        depth <- 1 - depth
+    } # orient (see note)
+    data.frame(spot = rownames(spots)[i], depth = depth, chosen = res$best)
 })
 pick <- do.call(rbind, pick)
 table(chosen_restart = pick$chosen)
@@ -127,9 +164,15 @@ spots within each window. Use `window_col` instead of `depth_col` if you
 already have layer labels.
 
 ```{r pseudobulk}
-pb <- lot_spatial_pseudobulk(counts, spots, section_col = "section", group_col = "donor",
-                             depth_col = "depth", breaks = c(0, 1/3, 2/3, 1),
-                             window_levels = c("upper", "deep", "WM"))
+pb <- lot_spatial_pseudobulk(
+    counts,
+    spots,
+    section_col = "section",
+    group_col = "donor",
+    depth_col = "depth",
+    breaks = c(0, 1 / 3, 2 / 3, 1),
+    window_levels = c("upper", "deep", "WM")
+)
 head(pb$metadata)
 ```
 
@@ -145,14 +188,21 @@ window order within each section.
 
 ```{r agreement}
 healthy <- pb$metadata$group %in% c("H1", "H2", "H3")
-E_h <- pb$expression[, healthy]; M_h <- pb$metadata[healthy, ]
+E_h <- pb$expression[, healthy]
+M_h <- pb$metadata[healthy, ]
 visits <- c("upper", "deep", "WM")
-agree <- lapply(c(none = "none", median = "median", relative = "relative"), function(cc)
-  lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 9))
-data.frame(agreement = sapply(agree, `[[`, "agreement"),
-           kappa = sapply(agree, `[[`, "kappa"),
-           null_mean = sapply(agree, function(a) mean(a$null)),
-           p = sapply(agree, `[[`, "p"))
+agree <- lapply(
+    c(none = "none", median = "median", relative = "relative"),
+    function(cc) {
+        lot_topology_agreement(E_h, M_h, visits, center = cc, nperm = 9)
+    }
+)
+data.frame(
+    agreement = sapply(agree, `[[`, "agreement"),
+    kappa = sapply(agree, `[[`, "kappa"),
+    null_mean = sapply(agree, function(a) mean(a$null)),
+    p = sapply(agree, `[[`, "p")
+)
 ```
 
 Without centring, donor H2's offset breaks agreement. Median centring removes
@@ -166,13 +216,36 @@ Now run the standard workflow on all six donors, each donor as a group, with
 `center = "relative"`.
 
 ```{r workflow}
-lot <- lot_create(expression = pb$expression, metadata = pb$metadata, assay = "rna",
-                  visit_levels = visits, feature_type = "gene")
-lot <- lot_from_empirical(lot, assay = "rna", visits = visits, group_col = "group",
-                          visit_col = "visit", estimator = "empirical", verbose = FALSE)
-lot <- lot_compute_deltas(lot, assay = "rna", visits = visits, center = "relative")
-lot <- lot_compute_thresholds(lot, assay = "rna", visits = visits, method = "hybrid",
-                              k = 0.25, verbose = FALSE)
+lot <- lot_create(
+    expression = pb$expression,
+    metadata = pb$metadata,
+    assay = "rna",
+    visit_levels = visits,
+    feature_type = "gene"
+)
+lot <- lot_from_empirical(
+    lot,
+    assay = "rna",
+    visits = visits,
+    group_col = "group",
+    visit_col = "visit",
+    estimator = "empirical",
+    verbose = FALSE
+)
+lot <- lot_compute_deltas(
+    lot,
+    assay = "rna",
+    visits = visits,
+    center = "relative"
+)
+lot <- lot_compute_thresholds(
+    lot,
+    assay = "rna",
+    visits = visits,
+    method = "hybrid",
+    k = 0.25,
+    verbose = FALSE
+)
 lot <- lot_map_to_ots(lot, assay = "rna", visits = visits, verbose = FALSE)
 ```
 
@@ -194,11 +267,23 @@ in every named group. Here: flat in all three healthy donors, rising into
 white matter in all three disease donors.
 
 ```{r query}
-hits <- lot_query(lot, conditions = list(H1 = "flat_flat", H2 = "flat_flat", H3 = "flat_flat",
-                                         D1 = "flat_up", D2 = "flat_up", D3 = "flat_up"))
+hits <- lot_query(
+    lot,
+    conditions = list(
+        H1 = "flat_flat",
+        H2 = "flat_flat",
+        H3 = "flat_flat",
+        D1 = "flat_up",
+        D2 = "flat_up",
+        D3 = "flat_up"
+    )
+)
 found <- unique(as.data.frame(hits)$object_id)
-c(found = length(found), true_positives = sum(found %in% genes[disease_genes]),
-  planted = length(disease_genes))
+c(
+    found = length(found),
+    true_positives = sum(found %in% genes[disease_genes]),
+    planted = length(disease_genes)
+)
 ```
 
 Requiring the pattern in every donor is strict, which keeps false positives

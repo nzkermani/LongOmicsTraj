@@ -86,51 +86,37 @@ exportMethods(lot_vmm)
 exportMethods(show)
 importFrom(MultiAssayExperiment,MultiAssayExperiment)
 importFrom(S4Vectors,DataFrame)
-importFrom(data.table,
-  ":=",
-  .BY,
-  .EACHI,
-  .I,
-  .N
-)
-importFrom(dplyr,
-  first,
-  pull
-)
-importFrom(ggplot2,
-  aes,
-  element_text,
-  geom_line,
-  geom_point,
-  labs,
-  scale_color_brewer,
-  theme,
-  theme_minimal
-)
-importFrom(methods,
-  setClass,
-  setGeneric,
-  setMethod,
-  setReplaceMethod,
-  setValidity,
-  show,
-  signature,
-  validObject
-)
-importFrom(rlang,
-  .data,
-  .env
-)
-importFrom(stats,
-  BIC,
-  coef,
-  lm,
-  model.matrix,
-  predict,
-  sd,
-  setNames
-)
-importFrom(utils,
-  head,
-  tail
-)
+importFrom(data.table,":=")
+importFrom(data.table,.BY)
+importFrom(data.table,.EACHI)
+importFrom(data.table,.I)
+importFrom(data.table,.N)
+importFrom(dplyr,first)
+importFrom(dplyr,pull)
+importFrom(ggplot2,aes)
+importFrom(ggplot2,element_text)
+importFrom(ggplot2,geom_line)
+importFrom(ggplot2,geom_point)
+importFrom(ggplot2,labs)
+importFrom(ggplot2,scale_color_brewer)
+importFrom(ggplot2,theme)
+importFrom(ggplot2,theme_minimal)
+importFrom(methods,setClass)
+importFrom(methods,setGeneric)
+importFrom(methods,setMethod)
+importFrom(methods,setReplaceMethod)
+importFrom(methods,setValidity)
+importFrom(methods,show)
+importFrom(methods,signature)
+importFrom(methods,validObject)
+importFrom(rlang,.data)
+importFrom(rlang,.env)
+importFrom(stats,BIC)
+importFrom(stats,coef)
+importFrom(stats,lm)
+importFrom(stats,model.matrix)
+importFrom(stats,predict)
+importFrom(stats,sd)
+importFrom(stats,setNames)
+importFrom(utils,head)
+importFrom(utils,tail)

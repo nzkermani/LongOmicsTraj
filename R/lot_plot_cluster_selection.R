@@ -47,52 +47,62 @@
 #'
 #' plot
 lot_plot_cluster_selection <- function(
-  object,
-  metrics = c(
-    "BIC",
-    "weighted_purity",
-    "passing_fraction",
-    "minimum_cluster_size"
-  ),
-  purity_threshold = 0.90,
-  required_passing_fraction = 0.80,
-  min_cluster_size = 5L,
-  show_selected = TRUE
+    object,
+    metrics = c(
+        "BIC",
+        "weighted_purity",
+        "passing_fraction",
+        "minimum_cluster_size"
+    ),
+    purity_threshold = 0.90,
+    required_passing_fraction = 0.80,
+    min_cluster_size = 5L,
+    show_selected = TRUE
 ) {
-  # Normalise options
-  .selection_normalise_options(object)
-  # Prepare comparison data and metrics
-  stage <- .selection_prepare_comparison_data_and_metrics(object, metrics)
-  comparison <- stage$comparison
-  metrics <- stage$metrics
-  # Validate selection thresholds
-  stage <- .selection_validate_selection_thresholds(purity_threshold, required_passing_fraction, min_cluster_size, show_selected)
-  min_cluster_size <- stage$min_cluster_size
-  # Build plotting data
-  stage <- .selection_build_plotting_data(metrics, comparison)
-  metric_labels <- stage$metric_labels
-  plot_data <- stage$plot_data
-  # Build threshold annotations
-  stage <- .selection_build_threshold_annotations(metrics, purity_threshold, required_passing_fraction, min_cluster_size, metric_labels, plot_data)
-  threshold_data <- stage$threshold_data
-  # Find selected resolution
-  stage <- .selection_find_selected_resolution(object)
-  selected_k <- stage$selected_k
-  # Draw comparison panels
-  stage <- .selection_draw_comparison_panels(comparison, plot_data)
-  p <- stage$p
-  if (nrow(threshold_data) > 0L) {
-    p <- p + ggplot2::geom_hline(
-      data = threshold_data, ggplot2::aes(yintercept = .data$threshold),
-      inherit.aes = FALSE, linetype = "dashed", linewidth = 0.5
+    # Normalise options
+    .selection_normalise_options(object)
+    # Prepare comparison data and metrics
+    stage <- .selection_prepare_comparison_data_and_metrics(object, metrics)
+    comparison <- stage$comparison
+    metrics <- stage$metrics
+    # Validate selection thresholds
+    stage <- .selection_validate_selection_thresholds(
+        purity_threshold,
+        required_passing_fraction, min_cluster_size, show_selected
     )
-  }
-  if (isTRUE(show_selected) && !is.null(selected_k)) {
-    p <- p + ggplot2::geom_vline(xintercept = selected_k, linetype = "dotted", linewidth = 0.8) +
-      ggplot2::annotate(geom = "text", x = selected_k, y = Inf, label = paste0(
-        "Selected k = ",
-        selected_k
-      ), vjust = 1.4, hjust = -0.08, size = 3.2)
-  }
-  p
+    min_cluster_size <- stage$min_cluster_size
+    # Build plotting data
+    stage <- .selection_build_plotting_data(metrics, comparison)
+    metric_labels <- stage$metric_labels
+    plot_data <- stage$plot_data
+    # Build threshold annotations
+    stage <- .selection_build_threshold_annotations(
+        metrics, purity_threshold,
+        required_passing_fraction, min_cluster_size, metric_labels, plot_data
+    )
+    threshold_data <- stage$threshold_data
+    # Find selected resolution
+    stage <- .selection_find_selected_resolution(object)
+    selected_k <- stage$selected_k
+    # Draw comparison panels
+    stage <- .selection_draw_comparison_panels(comparison, plot_data)
+    p <- stage$p
+    if (nrow(threshold_data) > 0L) {
+        p <- p + ggplot2::geom_hline(
+            data = threshold_data, ggplot2::aes(yintercept = .data$threshold),
+            inherit.aes = FALSE, linetype = "dashed", linewidth = 0.5
+        )
+    }
+    if (isTRUE(show_selected) && !is.null(selected_k)) {
+        p <- p + ggplot2::geom_vline(
+            xintercept = selected_k, linetype = "dotted",
+            linewidth = 0.8
+        ) +
+            ggplot2::annotate(geom = "text", x = selected_k, y = Inf,
+                label = paste0(
+                "Selected k = ",
+                selected_k
+            ), vjust = 1.4, hjust = -0.08, size = 3.2)
+    }
+    p
 }

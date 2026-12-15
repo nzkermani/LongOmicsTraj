@@ -1,5 +1,6 @@
 ---
-title: "Topology-aware clustering of longitudinal trajectories with LongOmicsTraj"
+title: >-
+    Topology-aware clustering of longitudinal trajectories with LongOmicsTraj
 author: "Nazanin Zounemat-Kermani"
 package: LongOmicsTraj
 output:
@@ -14,13 +15,63 @@ vignette: >
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(crop = FALSE,
-  collapse = TRUE,
-  comment = "#>",
-  fig.width = 8,
-  fig.height = 5,
-  warning = FALSE,
-  message = FALSE
+knitr::opts_template$set(
+    "trajectory-arms" = list(
+        fig.width = 12,
+        fig.height = 14,
+        out.width = "100%",
+        fig.cap = paste0(
+            "Feature-level trajectory topologies within each ",
+            "cluster and treatment group. Arrow width represents ",
+            "the within-cluster topology proportion."
+        )
+    ),
+    "cluster-centre-plot" = list(
+        fig.cap = paste0(
+            "Scaled cluster-centre trajectories across treatment ",
+            "groups and visits."
+        )
+    ),
+    "cluster-selection-plot" = list(
+        eval = requireNamespace("flexmix", quietly = TRUE),
+        fig.cap = paste0(
+            "Likelihood-based and topology-aware statistics ",
+            "across candidate FlexMix cluster resolutions."
+        )
+    ),
+    "cluster-topology-plot" = list(
+        eval = requireNamespace("flexmix", quietly = TRUE) &&
+            requireNamespace("patchwork", quietly = TRUE),
+        fig.cap = paste0(
+            "Representative FlexMix cluster trajectories and ",
+            "their feature-level OTS composition."
+        )
+    ),
+    "topology-deviation-plot" = list(
+        eval = requireNamespace("flexmix", quietly = TRUE),
+        fig.cap = paste0(
+            "Enrichment or depletion of OTS classes within ",
+            "selected FlexMix clusters relative to the full ",
+            "clustered feature set."
+        )
+    ),
+    "representative-gene-plot" = list(
+        eval = requireNamespace("flexmix", quietly = TRUE),
+        fig.cap = paste0(
+            "Observed longitudinal measurements for one ",
+            "representative gene from each selected FlexMix ",
+            "cluster."
+        )
+    )
+)
+knitr::opts_chunk$set(
+    crop = FALSE,
+    collapse = TRUE,
+    comment = "#>",
+    fig.width = 8,
+    fig.height = 5,
+    warning = FALSE,
+    message = FALSE
 )
 ```
 
@@ -63,9 +114,9 @@ The optional sections use `cluster`, `matrixStats`, `patchwork`, `scales`,
 data("lot_glucold")
 
 visits <- c(
-  "Baseline",
-  "6 Months",
-  "30 Months"
+    "Baseline",
+    "6 Months",
+    "30 Months"
 )
 
 assay_name <- "transcriptomics"
@@ -73,38 +124,38 @@ assay_name <- "transcriptomics"
 lot <- lot_glucold
 
 experiments <- MultiAssayExperiment::experiments(
-  lot_mae(lot)
+    lot_mae(lot)
 )
 
 se <- experiments[[assay_name]]
 
 metadata <- as.data.frame(
-  SummarizedExperiment::colData(se)
+    SummarizedExperiment::colData(se)
 )
 
 metadata$visit <- factor(
-  metadata$visit,
-  levels = visits,
-  ordered = TRUE
+    metadata$visit,
+    levels = visits,
+    ordered = TRUE
 )
 
 metadata$group <- factor(
-  metadata$group
+    metadata$group
 )
 
 stopifnot(
-  !anyNA(metadata$visit)
+    !anyNA(metadata$visit)
 )
 
 SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-  metadata,
-  row.names = rownames(metadata)
+    metadata,
+    row.names = rownames(metadata)
 )
 
 experiments[[assay_name]] <- se
 
 lot_mae(lot) <- MultiAssayExperiment::MultiAssayExperiment(
-  experiments = experiments
+    experiments = experiments
 )
 
 methods::validObject(lot)
@@ -123,18 +174,18 @@ workflow can be applied after constructing a VMM with `lot_from_lmm()`,
 
 ```{r empirical-vmm}
 lot_features <- lot_from_empirical(
-  object = lot,
-  assay = assay_name,
-  visits = visits,
-  group_col = "group",
-  visit_col = "visit",
-  estimator = "empirical",
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot,
+    assay = assay_name,
+    visits = visits,
+    group_col = "group",
+    visit_col = "visit",
+    estimator = "empirical",
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 utils::head(
-  as.data.frame(lot_vmm(lot_features))
+    as.data.frame(lot_vmm(lot_features))
 )
 ```
 
@@ -147,31 +198,31 @@ substantive applications.
 
 ```{r feature-ots}
 lot_features <- lot_compute_deltas(
-  object = lot_features,
-  assay = assay_name,
-  visits = visits,
-  overwrite = TRUE
+    object = lot_features,
+    assay = assay_name,
+    visits = visits,
+    overwrite = TRUE
 )
 
 lot_features <- lot_compute_thresholds(
-  object = lot_features,
-  assay = assay_name,
-  method = "hybrid",
-  visits = visits,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_features,
+    assay = assay_name,
+    method = "hybrid",
+    visits = visits,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 lot_features <- lot_map_to_ots(
-  object = lot_features,
-  assay = assay_name,
-  visits = visits,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_features,
+    assay = assay_name,
+    visits = visits,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 table(
-  lot_ots(lot_features)$topology_label
+    lot_ots(lot_features)$topology_label
 )
 ```
 
@@ -190,18 +241,18 @@ trajectory before clustering.
 
 ```{r kmeans-clustering}
 lot_clusters <- lot_from_clusters(
-  object = lot_features,
-  assay = assay_name,
-  group_col = "group",
-  visit_col = "visit",
-  visits = visits,
-  k = 4L,
-  estimator = "kmeans",
-  scale_features = TRUE,
-  seed = 1L,
-  require_gene_ots = TRUE,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_features,
+    assay = assay_name,
+    group_col = "group",
+    visit_col = "visit",
+    visits = visits,
+    k = 4L,
+    estimator = "kmeans",
+    scale_features = TRUE,
+    seed = 1L,
+    require_gene_ots = TRUE,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 lot_clusters
@@ -212,17 +263,17 @@ diagnostics are stored in the `results` slot.
 
 ```{r inspect-clustering-results}
 as.data.frame(
-  lot_results(lot_clusters)$cluster_sizes
+    lot_results(lot_clusters)$cluster_sizes
 )
 
 as.data.frame(
-  lot_results(lot_clusters)$cluster_diagnostics
+    lot_results(lot_clusters)$cluster_diagnostics
 )
 
 utils::head(
-  as.data.frame(
-    lot_results(lot_clusters)$cluster_membership
-  )
+    as.data.frame(
+        lot_results(lot_clusters)$cluster_membership
+    )
 )
 ```
 
@@ -231,7 +282,7 @@ trajectories.
 
 ```{r inspect-cluster-vmm}
 utils::head(
-  as.data.frame(lot_vmm(lot_clusters))
+    as.data.frame(lot_vmm(lot_clusters))
 )
 ```
 
@@ -242,31 +293,31 @@ functions used for molecular features.
 
 ```{r cluster-centre-ots}
 lot_clusters <- lot_compute_deltas(
-  object = lot_clusters,
-  assay = assay_name,
-  visits = visits,
-  overwrite = TRUE
+    object = lot_clusters,
+    assay = assay_name,
+    visits = visits,
+    overwrite = TRUE
 )
 
 lot_clusters <- lot_compute_thresholds(
-  object = lot_clusters,
-  assay = assay_name,
-  method = "hybrid",
-  visits = visits,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_clusters,
+    assay = assay_name,
+    method = "hybrid",
+    visits = visits,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 lot_clusters <- lot_map_to_ots(
-  object = lot_clusters,
-  assay = assay_name,
-  visits = visits,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_clusters,
+    assay = assay_name,
+    visits = visits,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 as.data.frame(
-  lot_ots(lot_clusters)
+    lot_ots(lot_clusters)
 )
 ```
 
@@ -282,11 +333,11 @@ When feature-level OTS labels are present before clustering,
 
 ```{r cluster-ots-distribution}
 cluster_ots_distribution <- as.data.frame(
-  lot_results(lot_clusters)$cluster_ots_distribution
+    lot_results(lot_clusters)$cluster_ots_distribution
 )
 
 utils::head(
-  cluster_ots_distribution
+    cluster_ots_distribution
 )
 ```
 
@@ -296,15 +347,15 @@ The trajectory-arm plot shows that a conventional molecular-feature cluster
 may contain several distinct OTS classes. Arrow width is proportional to the
 within-cluster topology proportion.
 
-```{r trajectory-arms, fig.width=12, fig.height=14, out.width="100%", fig.cap="Feature-level trajectory topologies within each cluster and treatment group. Arrow width represents the within-cluster topology proportion."}
+```{r trajectory-arms, opts.label="trajectory-arms"}
 lot_plot_cluster_trajectory_arms(
-  object = lot_clusters,
-  top_n = 3L,
-  min_proportion = 0.10,
-  show_counts = TRUE,
-  show_percent = TRUE,
-  scale_width = TRUE,
-  ncol = 2
+    object = lot_clusters,
+    top_n = 3L,
+    min_proportion = 0.10,
+    show_counts = TRUE,
+    show_percent = TRUE,
+    scale_width = TRUE,
+    ncol = 2
 )
 ```
 
@@ -316,18 +367,18 @@ within-cluster topology heterogeneity.
 
 ```{r cluster-purity}
 purity_assignments <- as.data.frame(
-  lot_results(lot_clusters)$gene_ots
+    lot_results(lot_clusters)$gene_ots
 ) |>
-  dplyr::transmute(
-    gene_id = as.character(object_id),
-    cluster = as.character(cluster_id),
-    group = as.character(group),
-    topology_label = as.character(topology_label)
-  )
+    dplyr::transmute(
+        gene_id = as.character(object_id),
+        cluster = as.character(cluster_id),
+        group = as.character(group),
+        topology_label = as.character(topology_label)
+    )
 
 purity <- lot_cluster_purity(
-  assignments = purity_assignments,
-  purity_threshold = 0.90
+    assignments = purity_assignments,
+    purity_threshold = 0.90
 )
 
 purity$cluster_group_purity
@@ -348,19 +399,19 @@ topology coverage and duplicate topology counts separately from purity.
 
 ```{r topology-score}
 cluster_diagnostics <- as.data.frame(
-  lot_results(lot_clusters)$cluster_diagnostics
+    lot_results(lot_clusters)$cluster_diagnostics
 )
 
 minimum_cluster_size <- min(
-  as.data.frame(
-    lot_results(lot_clusters)$cluster_sizes
-  )$n_features
+    as.data.frame(
+        lot_results(lot_clusters)$cluster_sizes
+    )$n_features
 )
 
 topology_score <- lot_cluster_topology_score(
-  purity = purity,
-  k = cluster_diagnostics$k[[1L]],
-  minimum_cluster_size = minimum_cluster_size
+    purity = purity,
+    k = cluster_diagnostics$k[[1L]],
+    minimum_cluster_size = minimum_cluster_size
 )
 
 topology_score$group_summary
@@ -378,47 +429,47 @@ multiple clusters share the same dominant temporal behaviour.
 
 Cluster profiles are available in both raw and scaled form.
 
-```{r cluster-centre-plot, fig.cap="Scaled cluster-centre trajectories across treatment groups and visits."}
+```{r cluster-centre-plot, opts.label="cluster-centre-plot"}
 cluster_profiles <- as.data.frame(
-  lot_results(lot_clusters)$cluster_profiles
+    lot_results(lot_clusters)$cluster_profiles
 ) |>
-  dplyr::filter(
-    value_type == "scaled"
-  )
+    dplyr::filter(
+        value_type == "scaled"
+    )
 
 ggplot(
-  cluster_profiles,
-  aes(
-    x = visit,
-    y = value,
-    group = group,
-    colour = group
-  )
+    cluster_profiles,
+    aes(
+        x = visit,
+        y = value,
+        group = group,
+        colour = group
+    )
 ) +
-  geom_line(
-    linewidth = 0.9
-  ) +
-  geom_point(
-    size = 1.8
-  ) +
-  facet_wrap(
-    ~ cluster_id,
-    scales = "free_y"
-  ) +
-  labs(
-    title = "Cluster-centre longitudinal profiles",
-    x = "Visit",
-    y = "Scaled cluster centre",
-    colour = "Group"
-  ) +
-  theme_bw() +
-  theme(
-    axis.text.x = element_text(
-      angle = 30,
-      hjust = 1
-    ),
-    legend.position = "bottom"
-  )
+    geom_line(
+        linewidth = 0.9
+    ) +
+    geom_point(
+        size = 1.8
+    ) +
+    facet_wrap(
+        ~cluster_id,
+        scales = "free_y"
+    ) +
+    labs(
+        title = "Cluster-centre longitudinal profiles",
+        x = "Visit",
+        y = "Scaled cluster centre",
+        colour = "Group"
+    ) +
+    theme_bw() +
+    theme(
+        axis.text.x = element_text(
+            angle = 30,
+            hjust = 1
+        ),
+        legend.position = "bottom"
+    )
 ```
 
 # Alternative clustering with PAM
@@ -429,21 +480,21 @@ available.
 
 ```{r pam-clustering, eval=requireNamespace("cluster", quietly=TRUE)}
 lot_pam <- lot_from_clusters(
-  object = lot_features,
-  assay = assay_name,
-  group_col = "group",
-  visit_col = "visit",
-  visits = visits,
-  k = 4L,
-  estimator = "pam",
-  scale_features = TRUE,
-  require_gene_ots = TRUE,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_features,
+    assay = assay_name,
+    group_col = "group",
+    visit_col = "visit",
+    visits = visits,
+    k = 4L,
+    estimator = "pam",
+    scale_features = TRUE,
+    require_gene_ots = TRUE,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 as.data.frame(
-  lot_results(lot_pam)$cluster_diagnostics
+    lot_results(lot_pam)$cluster_diagnostics
 )
 ```
 
@@ -461,30 +512,30 @@ meaningful non-monotonic responses.
 withdrawal_group <- "ICS 6 months then withdrawal"
 
 lot_flexmix <- lot_from_flexmix_clusters(
-  object = lot_features,
-  assay = assay_name,
-  group = withdrawal_group,
-  visits = visits,
-  k = 2:5,
-  group_col = "group",
-  visit_col = "visit",
-  sample_col = "sample_id",
-  trajectory_source = "estimated",
-  trajectory_estimator = "empirical",
-  model = "quadratic",
-  scale_features = TRUE,
-  purity_threshold = 0.90,
-  required_passing_fraction = 0.80,
-  min_cluster_size = 5L,
-  nrep = 5L,
-  seed = 42L,
-  store_fits = FALSE,
-  overwrite = TRUE,
-  verbose = FALSE
+    object = lot_features,
+    assay = assay_name,
+    group = withdrawal_group,
+    visits = visits,
+    k = 2:5,
+    group_col = "group",
+    visit_col = "visit",
+    sample_col = "sample_id",
+    trajectory_source = "estimated",
+    trajectory_estimator = "empirical",
+    model = "quadratic",
+    scale_features = TRUE,
+    purity_threshold = 0.90,
+    required_passing_fraction = 0.80,
+    min_cluster_size = 5L,
+    nrep = 5L,
+    seed = 42L,
+    store_fits = FALSE,
+    overwrite = TRUE,
+    verbose = FALSE
 )
 
 as.data.frame(
-  lot_results(lot_flexmix)$flexmix_model_comparison
+    lot_results(lot_flexmix)$flexmix_model_comparison
 )
 
 lot_results(lot_flexmix)$flexmix_selected_k
@@ -498,34 +549,34 @@ lowest-BIC solution is selected.
 
 ## Plot the cluster-selection path
 
-```{r cluster-selection-plot, eval=requireNamespace("flexmix", quietly=TRUE), fig.cap="Likelihood-based and topology-aware statistics across candidate FlexMix cluster resolutions."}
+```{r cluster-selection-plot, opts.label="cluster-selection-plot"}
 lot_plot_cluster_selection(
-  object = lot_flexmix,
-  metrics = c(
-    "BIC",
-    "weighted_purity",
-    "passing_fraction",
-    "minimum_cluster_size"
-  ),
-  purity_threshold = 0.90,
-  required_passing_fraction = 0.80,
-  min_cluster_size = 5L,
-  show_selected = TRUE
+    object = lot_flexmix,
+    metrics = c(
+        "BIC",
+        "weighted_purity",
+        "passing_fraction",
+        "minimum_cluster_size"
+    ),
+    purity_threshold = 0.90,
+    required_passing_fraction = 0.80,
+    min_cluster_size = 5L,
+    show_selected = TRUE
 )
 ```
 
 ## Plot representative cluster trajectories and OTS composition
 
-```{r cluster-topology-plot, eval=requireNamespace("flexmix", quietly=TRUE) && requireNamespace("patchwork", quietly=TRUE), fig.cap="Representative FlexMix cluster trajectories and their feature-level OTS composition."}
+```{r cluster-topology-plot, opts.label="cluster-topology-plot"}
 lot_plot_cluster_topology(
-  object = lot_flexmix,
-  group = withdrawal_group,
-  value_type = "scaled",
-  show_features = TRUE,
-  max_feature_lines = 30L,
-  purity_threshold = 0.90,
-  sort_by = "purity",
-  seed = 1L
+    object = lot_flexmix,
+    group = withdrawal_group,
+    value_type = "scaled",
+    show_features = TRUE,
+    max_feature_lines = 30L,
+    purity_threshold = 0.90,
+    sort_by = "purity",
+    seed = 1L
 )
 ```
 
@@ -535,12 +586,12 @@ The topology-deviation plot compares the frequency of each OTS within a cluster
 with its overall frequency among all clustered genes. Positive deviations
 indicate enrichment and negative deviations indicate depletion.
 
-```{r topology-deviation-plot, eval=requireNamespace("flexmix", quietly=TRUE), fig.cap="Enrichment or depletion of OTS classes within selected FlexMix clusters relative to the full clustered feature set."}
+```{r topology-deviation-plot, opts.label="topology-deviation-plot"}
 lot_plot_topology_deviation(
-  object = lot_flexmix,
-  group = withdrawal_group,
-  min_abs_deviation = 0.02,
-  top_n = 6L
+    object = lot_flexmix,
+    group = withdrawal_group,
+    min_abs_deviation = 0.02,
+    top_n = 6L
 )
 ```
 
@@ -551,37 +602,37 @@ assignment table and visualised using the original longitudinal measurements.
 
 ```{r representative-genes, eval=requireNamespace("flexmix", quietly=TRUE)}
 assignments <- as.data.frame(
-  lot_results(lot_flexmix)$flexmix_gene_assignments
+    lot_results(lot_flexmix)$flexmix_gene_assignments
 )
 
 representative_genes <- assignments |>
-  dplyr::filter(
-    !is.na(topology_label)
-  ) |>
-  dplyr::group_by(
-    cluster
-  ) |>
-  dplyr::slice_head(
-    n = 1L
-  ) |>
-  dplyr::ungroup() |>
-  dplyr::pull(
-    gene_id
-  )
+    dplyr::filter(
+        !is.na(topology_label)
+    ) |>
+    dplyr::group_by(
+        cluster
+    ) |>
+    dplyr::slice_head(
+        n = 1L
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::pull(
+        gene_id
+    )
 
 representative_genes
 ```
 
-```{r representative-gene-plot, eval=requireNamespace("flexmix", quietly=TRUE), fig.cap="Observed longitudinal measurements for one representative gene from each selected FlexMix cluster."}
+```{r representative-gene-plot, opts.label="representative-gene-plot"}
 lot_plot_trajectory(
-  object = lot_features,
-  features = representative_genes,
-  assay = assay_name,
-  groups = withdrawal_group,
-  estimator = "empirical",
-  show_subjects = TRUE,
-  summary = "mean_se",
-  facet_scales = "free_y"
+    object = lot_features,
+    features = representative_genes,
+    assay = assay_name,
+    groups = withdrawal_group,
+    estimator = "empirical",
+    show_subjects = TRUE,
+    summary = "mean_se",
+    facet_scales = "free_y"
 )
 ```
 

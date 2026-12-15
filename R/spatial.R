@@ -28,19 +28,23 @@
 #'
 #' @export
 lot_consensus_restart <- function(depths, absolute = TRUE) {
-  depths <- as.matrix(depths)
-  if (!is.numeric(depths)) {
-    stop("`depths` must be a numeric matrix (spots x restarts).", call. = FALSE)
-  }
-  if (ncol(depths) < 3L) {
-    stop("At least three restarts are needed.", call. = FALSE)
-  }
-  r <- stats::cor(depths, method = "spearman", use = "pairwise.complete.obs")
-  if (absolute) r <- abs(r)
-  diag(r) <- NA
-  agreement <- rowMeans(r, na.rm = TRUE)
-  if (is.null(colnames(depths))) names(agreement) <- seq_len(ncol(depths))
-  list(best = unname(which.max(agreement)), agreement = agreement, correlation = r)
+    depths <- as.matrix(depths)
+    if (!is.numeric(depths)) {
+        stop("`depths` must be a numeric matrix (spots x restarts).",
+            call. = FALSE)
+    }
+    if (ncol(depths) < 3L) {
+        stop("At least three restarts are needed.", call. = FALSE)
+    }
+    r <- stats::cor(depths, method = "spearman", use = "pairwise.complete.obs")
+    if (absolute) r <- abs(r)
+    diag(r) <- NA
+    agreement <- rowMeans(r, na.rm = TRUE)
+    if (is.null(colnames(depths))) names(agreement) <- seq_len(ncol(depths))
+    list(
+        best = unname(which.max(agreement)), agreement = agreement,
+        correlation = r
+    )
 }
 
 
@@ -104,76 +108,86 @@ lot_consensus_restart <- function(depths, absolute = TRUE) {
 #'
 #' @export
 lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
-                                   window_col = NULL, depth_col = NULL,
-                                   breaks = NULL, window_levels = NULL,
-                                   spot_col = NULL, min_spots = 20L,
-                                   scale_factor = 1e4) {
-  spots <- as.data.frame(spots)
-  ids <- if (is.null(spot_col)) rownames(spots) else as.character(spots[[spot_col]])
-  if (is.null(colnames(counts)) || !all(ids %in% colnames(counts))) {
-    stop("Spot identifiers in `spots` must match `colnames(counts)`.", call. = FALSE)
-  }
-  for (cc in c(section_col, group_col)) {
-    if (!cc %in% names(spots)) stop("Column '", cc, "' not found in `spots`.", call. = FALSE)
-  }
-  if (is.null(window_col) == is.null(depth_col)) {
-    stop("Give exactly one of `window_col` or `depth_col`.", call. = FALSE)
-  }
-  if (!is.null(depth_col)) {
-    if (is.null(breaks) || is.null(window_levels) || length(window_levels) != length(breaks) - 1L) {
-      stop("With `depth_col`, give `breaks` and one `window_levels` label per interval.",
-        call. = FALSE
-      )
+                                    window_col = NULL, depth_col = NULL,
+                                    breaks = NULL, window_levels = NULL,
+                                    spot_col = NULL, min_spots = 20L,
+                                    scale_factor = 1e4) {
+    spots <- as.data.frame(spots)
+    ids <- if (is.null(spot_col)) {
+        rownames(spots)
+    } else {
+        as.character(
+            spots[[spot_col]]
+        )
     }
-    window <- as.character(cut(spots[[depth_col]],
-      breaks = breaks, labels = window_levels,
-      include.lowest = TRUE
-    ))
-  } else {
-    window <- as.character(spots[[window_col]])
-    if (is.null(window_levels)) {
-      stop("Give `window_levels` (window labels in depth order).", call. = FALSE)
+    if (is.null(colnames(counts)) || !all(ids %in% colnames(counts))) {
+        stop("Spot identifiers in `spots` must match `colnames(counts)`.",
+            call. = FALSE
+        )
     }
-  }
-  keep <- !is.na(window) & window %in% window_levels
-  section <- as.character(spots[[section_col]])
-  group <- as.character(spots[[group_col]])
-  dup <- tapply(group, section, function(x) length(unique(x)))
-  if (any(dup > 1)) {
-    stop("Each section must belong to a single group.", call. = FALSE)
-  }
-  key <- paste(section, window, sep = "\r")
-  prof <- list(); meta <- list()
-  for (k in unique(key[keep])) {
-    idx <- which(keep & key == k)
-    if (length(idx) < min_spots) {
-      message("Dropping ", sub("\r", " / ", k, fixed = TRUE), ": ", length(idx), " spots")
-      next
+    for (cc in c(section_col, group_col)) {
+        if (!cc %in% names(spots)) {
+            stop("Column '", cc, "' not found in `spots`.",
+                call. = FALSE
+            )
+        }
     }
-    m <- as.matrix(counts[, ids[idx], drop = FALSE])
-    lib <- colSums(m); lib[lib == 0] <- 1
-    prof[[k]] <- rowMeans(log1p(sweep(m, 2, lib, "/") * scale_factor))
-    meta[[k]] <- data.frame(
-      subject_id = section[idx[1]], visit = window[idx[1]],
-      group = group[idx[1]], n_spots = length(idx),
-      stringsAsFactors = FALSE
+    stage <- .spatial_assign_windows(spots, window_col, depth_col, breaks,
+        window_levels)
+    window <- stage$window
+    window_levels <- stage$window_levels
+    keep <- !is.na(window) & window %in% window_levels
+    section <- as.character(spots[[section_col]])
+    group <- as.character(spots[[group_col]])
+    dup <- tapply(group, section, function(x) length(unique(x)))
+    if (any(dup > 1)) {
+        stop("Each section must belong to a single group.", call. = FALSE)
+    }
+    key <- paste(section, window, sep = "\r")
+    prof <- list()
+    meta <- list()
+    for (k in unique(key[keep])) {
+        idx <- which(keep & key == k)
+        if (length(idx) < min_spots) {
+            message(
+                "Dropping ", sub("\r", " / ", k, fixed = TRUE), ": ",
+                length(idx), " spots"
+            )
+            next
+        }
+        m <- as.matrix(counts[, ids[idx], drop = FALSE])
+        lib <- colSums(m)
+        lib[lib == 0] <- 1
+        prof[[k]] <- rowMeans(log1p(sweep(m, 2, lib, "/") * scale_factor))
+        meta[[k]] <- data.frame(
+            subject_id = section[idx[1]], visit = window[idx[1]],
+            group = group[idx[1]], n_spots = length(idx),
+            stringsAsFactors = FALSE
+        )
+    }
+    if (!length(prof)) {
+        stop(
+            "No section-by-window profile has `min_spots` spots.",
+            call. = FALSE
+        )
+    }
+    expression <- do.call(cbind, prof)
+    metadata <- do.call(rbind, meta)
+    metadata$sample_id <- paste(metadata$subject_id, metadata$visit, sep = "_")
+    colnames(expression) <- metadata$sample_id
+    rownames(metadata) <- NULL
+    metadata <- metadata[
+        order(
+            metadata$group, metadata$subject_id,
+            match(metadata$visit, window_levels)
+        ),
+        c("sample_id", "subject_id", "visit", "group", "n_spots")
+    ]
+    rownames(metadata) <- NULL
+    list(
+        expression = expression[, metadata$sample_id, drop = FALSE],
+        metadata = metadata
     )
-  }
-  if (!length(prof)) stop("No section-by-window profile has `min_spots` spots.", call. = FALSE)
-  expression <- do.call(cbind, prof)
-  metadata <- do.call(rbind, meta)
-  metadata$sample_id <- paste(metadata$subject_id, metadata$visit, sep = "_")
-  colnames(expression) <- metadata$sample_id
-  rownames(metadata) <- NULL
-  metadata <- metadata[
-    order(
-      metadata$group, metadata$subject_id,
-      match(metadata$visit, window_levels)
-    ),
-    c("sample_id", "subject_id", "visit", "group", "n_spots")
-  ]
-  rownames(metadata) <- NULL
-  list(expression = expression[, metadata$sample_id, drop = FALSE], metadata = metadata)
 }
 
 
@@ -224,67 +238,87 @@ lot_spatial_pseudobulk <- function(counts, spots, section_col, group_col,
 #' agreement$agreement
 #' @export
 lot_topology_agreement <- function(expression, metadata, visits,
-                                   center = c("relative", "median", "mean", "none"),
-                                   method = "hybrid", k = 0.25, nperm = 0L,
-                                   seed = 1L, assay = "assay") {
-  center <- match.arg(center)
-  metadata <- as.data.frame(metadata)
-  run <- function(md) {
-    l <- lot_create(
-      expression = expression, metadata = md, assay = assay,
-      visit_levels = visits, feature_type = "gene"
+                                    center = c(
+                                        "relative", "median", "mean",
+                                        "none"
+                                    ),
+                                    method = "hybrid", k = 0.25, nperm = 0L,
+                                    seed = 1L, assay = "assay") {
+    center <- match.arg(center)
+    metadata <- as.data.frame(metadata)
+    run <- function(md) {
+        l <- lot_create(
+            expression = expression, metadata = md, assay = assay,
+            visit_levels = visits, feature_type = "gene"
+        )
+        l <- lot_from_empirical(l,
+            assay = assay, visits = visits, group_col = "group",
+            visit_col = "visit", estimator = "empirical",
+            overwrite = TRUE, verbose = FALSE
+        )
+        l <- lot_compute_deltas(l,
+            assay = assay, visits = visits,
+            overwrite = TRUE, center = center
+        )
+        l <- lot_compute_thresholds(l,
+            assay = assay, visits = visits, method = method,
+            k = k, overwrite = TRUE, verbose = FALSE
+        )
+        l <- lot_map_to_ots(l,
+            assay = assay, visits = visits, overwrite = TRUE,
+            verbose = FALSE
+        )
+        o <- as.data.frame(lot_ots(l))[, c("object_id", "group",
+            "topology_label")]
+        w <- stats::reshape(o,
+            idvar = "object_id", timevar = "group",
+            direction = "wide"
+        )
+        w <- w[stats::complete.cases(w), ]
+        lab <- as.matrix(w[, -1, drop = FALSE])
+        rownames(lab) <- w$object_id
+        colnames(lab) <- sub("^topology_label\\.", "", colnames(lab))
+        lab
+    }
+    agree <- function(lab) {
+        mean(apply(
+            lab, 1,
+            function(r) length(unique(r)) == 1L
+        ))
+    }
+    fleiss <- function(lab) {
+        cats <- sort(unique(as.vector(lab)))
+        n <- ncol(lab)
+        nij <- t(apply(lab, 1, function(r) table(factor(r, levels = cats))))
+        pbar <- mean((rowSums(nij^2) - n) / (n * (n - 1)))
+        pj <- colSums(nij) / (nrow(nij) * n)
+        (pbar - sum(pj^2)) / (1 - sum(pj^2))
+    }
+    lab <- run(metadata)
+    if (ncol(lab) < 2L) stop("At least two groups are needed.", call. = FALSE)
+    a <- agree(lab)
+    null <- numeric(0)
+    if (nperm > 0L) {
+        null <- withr::with_seed(seed, vapply(seq_len(nperm), function(b) {
+            md <- metadata
+            for (s in unique(md$subject_id)) {
+                i <- which(md$subject_id == s)
+                md$visit[i] <- md$visit[i][sample.int(length(i))]
+            }
+            agree(run(md))
+        }, numeric(1)))
+    }
+    list(
+        agreement = a, kappa = fleiss(lab), null = null,
+        z = if (length(null) > 1) (a - mean(null)) / stats::sd(
+            null) else NA_real_,
+        p = if (length(null)) {
+            (sum(null >= a) + 1) / (length(
+                null
+            ) + 1)
+        } else {
+            NA_real_
+        },
+        labels = lab
     )
-    l <- lot_from_empirical(l,
-      assay = assay, visits = visits, group_col = "group",
-      visit_col = "visit", estimator = "empirical",
-      overwrite = TRUE, verbose = FALSE
-    )
-    l <- lot_compute_deltas(l,
-      assay = assay, visits = visits,
-      overwrite = TRUE, center = center
-    )
-    l <- lot_compute_thresholds(l,
-      assay = assay, visits = visits, method = method,
-      k = k, overwrite = TRUE, verbose = FALSE
-    )
-    l <- lot_map_to_ots(l,
-      assay = assay, visits = visits, overwrite = TRUE,
-      verbose = FALSE
-    )
-    o <- as.data.frame(lot_ots(l))[, c("object_id", "group", "topology_label")]
-    w <- stats::reshape(o, idvar = "object_id", timevar = "group", direction = "wide")
-    w <- w[stats::complete.cases(w), ]
-    lab <- as.matrix(w[, -1, drop = FALSE])
-    rownames(lab) <- w$object_id
-    colnames(lab) <- sub("^topology_label\\.", "", colnames(lab))
-    lab
-  }
-  agree <- function(lab) mean(apply(lab, 1, function(r) length(unique(r)) == 1L))
-  fleiss <- function(lab) {
-    cats <- sort(unique(as.vector(lab))); n <- ncol(lab)
-    nij <- t(apply(lab, 1, function(r) table(factor(r, levels = cats))))
-    pbar <- mean((rowSums(nij^2) - n) / (n * (n - 1)))
-    pj <- colSums(nij) / (nrow(nij) * n)
-    (pbar - sum(pj^2)) / (1 - sum(pj^2))
-  }
-  lab <- run(metadata)
-  if (ncol(lab) < 2L) stop("At least two groups are needed.", call. = FALSE)
-  a <- agree(lab)
-  null <- numeric(0)
-  if (nperm > 0L) {
-    null <- withr::with_seed(seed, vapply(seq_len(nperm), function(b) {
-      md <- metadata
-      for (s in unique(md$subject_id)) {
-        i <- which(md$subject_id == s)
-        md$visit[i] <- md$visit[i][sample.int(length(i))]
-      }
-      agree(run(md))
-    }, numeric(1)))
-  }
-  list(
-    agreement = a, kappa = fleiss(lab), null = null,
-    z = if (length(null) > 1) (a - mean(null)) / stats::sd(null) else NA_real_,
-    p = if (length(null)) (sum(null >= a) + 1) / (length(null) + 1) else NA_real_,
-    labels = lab
-  )
 }

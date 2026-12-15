@@ -85,49 +85,61 @@
 #'
 #' @export
 lot_create <- function(
-  expression,
-  metadata,
-  assay = "transcriptomics",
-  sample_col = "sample_id",
-  subject_col = "subject_id",
-  visit_col = "visit",
-  group_col = "group",
-  visit_levels = NULL,
-  time_values = NULL,
-  time_col = "time",
-  feature_type = "feature"
+    expression,
+    metadata,
+    assay = "transcriptomics",
+    sample_col = "sample_id",
+    subject_col = "subject_id",
+    visit_col = "visit",
+    group_col = "group",
+    visit_levels = NULL,
+    time_values = NULL,
+    time_col = "time",
+    feature_type = "feature"
 ) {
-  # ---------------------------------------------------------------------------
-  # Validate basic arguments
-  # ---------------------------------------------------------------------------
+    # ------------------------------------------------------------------------
+    # Validate basic arguments
+    # ------------------------------------------------------------------------
 
-  # Normalise options
-  .create_normalise_options(expression, metadata, assay, feature_type)
-  # Prepare the expression matrix
-  stage <- .create_prepare_the_expression_matrix(expression)
-  expression <- stage$expression
-  # Prepare and validate metadata
-  stage <- .create_prepare_and_validate_metadata(metadata, sample_col, subject_col, visit_col, group_col)
-  metadata <- stage$metadata
-  # Compare expression and metadata sample IDs
-  stage <- .create_compare_expression_and_metadata_sample_ids(expression, metadata, sample_col)
-  metadata <- stage$metadata
-  # Define visit order
-  stage <- .create_define_visit_order(metadata, visit_col, visit_levels)
-  metadata <- stage$metadata
-  # Create numerical time
-  stage <- .create_create_numerical_time(metadata, visit_col, time_values, time_col)
-  metadata <- stage$metadata
-  # Create feature metadata
-  stage <- .create_create_feature_metadata(expression, feature_type)
-  feature_data <- stage$feature_data
-  # Create the SummarizedExperiment
-  stage <- .create_create_the_summarizedexperiment(expression, metadata, assay, sample_col, feature_data)
-  se <- stage$se
-  # Create the MultiAssayExperiment
-  stage <- .create_create_the_multiassayexperiment(assay, se)
-  mae <- stage$mae
-  object <- LongOmicsTraj(mae = mae)
-  methods::validObject(object)
-  object
+    # Normalise options
+    .create_normalise_options(expression, metadata, assay, feature_type)
+    # Prepare the expression matrix
+    stage <- .create_prepare_the_expression_matrix(expression)
+    expression <- stage$expression
+    # Prepare and validate metadata
+    stage <- .create_prepare_and_validate_metadata(
+        metadata, sample_col,
+        subject_col, visit_col, group_col
+    )
+    metadata <- stage$metadata
+    # Compare expression and metadata sample IDs
+    stage <- .create_compare_expression_and_metadata_sample_ids(
+        expression,
+        metadata, sample_col
+    )
+    metadata <- stage$metadata
+    # Define visit order
+    stage <- .create_define_visit_order(metadata, visit_col, visit_levels)
+    metadata <- stage$metadata
+    # Create numerical time
+    stage <- .create_create_numerical_time(
+        metadata, visit_col, time_values,
+        time_col
+    )
+    metadata <- stage$metadata
+    # Create feature metadata
+    stage <- .create_create_feature_metadata(expression, feature_type)
+    feature_data <- stage$feature_data
+    # Create the SummarizedExperiment
+    stage <- .create_create_the_summarizedexperiment(
+        expression, metadata, assay,
+        sample_col, feature_data
+    )
+    se <- stage$se
+    # Create the MultiAssayExperiment
+    stage <- .create_create_the_multiassayexperiment(assay, se)
+    mae <- stage$mae
+    object <- LongOmicsTraj(mae = mae)
+    methods::validObject(object)
+    object
 }

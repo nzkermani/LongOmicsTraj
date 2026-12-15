@@ -22,7 +22,8 @@ three to five visits. The direction of each adjacent change can distinguish
 sustained suppression from suppression followed by rebound. LongOmicsTraj
 represents those changes using an Ordinal Trajectory State (OTS), such as
 `down_flat` or `down_up`. Users can retrieve features satisfying combinations
-of OTS across treatment arms and examine the distribution of OTS within clusters.
+of OTS across treatment arms and examine the distribution of OTS within
+clusters.
 
 The package separates visit-level estimation from symbolic representation.
 It provides empirical means, mixed-effects, generalised additive and polynomial
@@ -167,8 +168,11 @@ clinical metadata. It is intended to demonstrate the interface.
 data("lot_glucold_expression")
 data("lot_glucold_clinical")
 visits <- c("Baseline", "6 Months", "30 Months")
-object <- lot_create(lot_glucold_expression, lot_glucold_clinical,
-                     visit_levels = visits)
+object <- lot_create(
+    lot_glucold_expression,
+    lot_glucold_clinical,
+    visit_levels = visits
+)
 object
 ```
 
@@ -179,9 +183,13 @@ and examine thresholds for their own assay and scientific question.
 ```{r states}
 object <- lot_from_empirical(object, assay = "transcriptomics", visits = visits)
 object <- lot_compute_deltas(object, assay = "transcriptomics", visits = visits)
-object <- lot_compute_thresholds(object, assay = "transcriptomics",
-                                 method = "fixed", delta_min = 0.2,
-                                 visits = visits)
+object <- lot_compute_thresholds(
+    object,
+    assay = "transcriptomics",
+    method = "fixed",
+    delta_min = 0.2,
+    visits = visits
+)
 object <- lot_map_to_ots(object, visits = visits)
 head(lot_ots(object))
 ```

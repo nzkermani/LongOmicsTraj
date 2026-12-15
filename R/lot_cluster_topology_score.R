@@ -85,36 +85,46 @@
 #' score$group_summary
 #' score$overall
 lot_cluster_topology_score <- function(
-  purity,
-  k = NULL,
-  bic = NA_real_,
-  aic = NA_real_,
-  minimum_cluster_size = NA_integer_
+    purity,
+    k = NULL,
+    bic = NA_real_,
+    aic = NA_real_,
+    minimum_cluster_size = NA_integer_
 ) {
-  # ---------------------------------------------------------------------------
-  # Validate and extract purity results
-  # ---------------------------------------------------------------------------
+    # ------------------------------------------------------------------------
+    # Validate and extract purity results
+    # ------------------------------------------------------------------------
 
-  # Normalise options
-  stage <- .score_normalise_options(purity)
-  purity_data <- stage$purity_data
-  # Validate optional model information
-  stage <- .score_validate_optional_model_information(k, bic, aic, minimum_cluster_size)
-  k <- stage$k
-  minimum_cluster_size <- stage$minimum_cluster_size
-  # Calculate topology diversity within each group
-  stage <- .score_calculate_topology_diversity_within_each_group(purity, purity_data)
-  group_summary <- stage$group_summary
-  # Identify repeated dominant topology labels
-  stage <- .score_identify_repeated_dominant_topology_labels(purity_data)
-  topology_repetition <- stage$topology_repetition
-  # Calculate overall metrics
-  stage <- .score_calculate_overall_metrics(purity, k, bic, aic, minimum_cluster_size, purity_data)
-  overall <- stage$overall
-  out <- list(
-    group_summary = group_summary, topology_repetition = topology_repetition,
-    overall = overall
-  )
-  class(out) <- "lot_cluster_topology_score"
-  out
+    # Normalise options
+    stage <- .score_normalise_options(purity)
+    purity_data <- stage$purity_data
+    # Validate optional model information
+    stage <- .score_validate_optional_model_information(
+        k, bic, aic,
+        minimum_cluster_size
+    )
+    k <- stage$k
+    minimum_cluster_size <- stage$minimum_cluster_size
+    # Calculate topology diversity within each group
+    stage <- .score_calculate_topology_diversity_within_each_group(
+        purity,
+        purity_data
+    )
+    group_summary <- stage$group_summary
+    # Identify repeated dominant topology labels
+    stage <- .score_identify_repeated_dominant_topology_labels(purity_data)
+    topology_repetition <- stage$topology_repetition
+    # Calculate overall metrics
+    stage <- .score_calculate_overall_metrics(
+        purity, k, bic, aic,
+        minimum_cluster_size, purity_data
+    )
+    overall <- stage$overall
+    out <- list(
+        group_summary = group_summary,
+            topology_repetition = topology_repetition,
+        overall = overall
+    )
+    class(out) <- "lot_cluster_topology_score"
+    out
 }

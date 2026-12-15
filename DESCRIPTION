@@ -1,7 +1,7 @@
 Package: LongOmicsTraj
 Type: Package
 Title: Longitudinal Omics Trajectory Clustering and Analysis Engine
-Version: 0.99.3
+Version: 0.99.4
 Authors@R: c(
     person(
         given = "Nazanin",
@@ -27,7 +27,7 @@ Description: Provides methods for estimating, classifying and comparing
     multi-transition patterns, logical combinations of trajectory states,
     group-specific behaviours, and comparisons of trajectory topologies across
     treatment arms, experimental conditions or other longitudinal study arms.
-License: GPL-3
+License: GPL (>= 3)
 Encoding: UTF-8
 Depends:
     R (>= 4.6.0),
@@ -60,8 +60,8 @@ Suggests:
     BiocStyle,
     maSigPro
 VignetteBuilder: knitr
-biocViews: Software, TimeCourse, Transcriptomics,
-    Clustering, SystemsBiology
+BiocType: Software
+biocViews: TimeCourse, Transcriptomics, Clustering, SystemsBiology
 BugReports: https://github.com/nzkermani/LongOmicsTraj/issues
 URL: https://github.com/nzkermani/LongOmicsTraj
 Config/roxygen2/version: 8.1.0

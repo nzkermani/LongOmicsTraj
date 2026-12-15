@@ -35,7 +35,8 @@
 #'   }
 #' }
 #'
-#' @param value Replacement component, with the same class as the getter returns.
+#' @param value Replacement component, with the same class as the getter
+#'   returns.
 #' @details Getters validate the object before reading. Replacement methods
 #'   validate both the input and the updated object before returning it.
 #'   Settings, history and cache are lists accessible through `lot_settings()`,

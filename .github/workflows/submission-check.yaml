@@ -19,6 +19,8 @@ jobs:
         with:
           r-version: "4.6"
           use-public-rspm: true
+      - name: Audit literal function lengths
+        run: Rscript review/audit-function-spans.R
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
@@ -34,6 +36,11 @@ jobs:
       - name: Bioconductor source checks
         shell: Rscript {0}
         run: |
+          if (packageVersion("BiocCheck") < package_version("1.50.0")) {
+            BiocManager::install("BiocCheck", version = "3.24",
+              ask = FALSE, update = FALSE, force = TRUE)
+          }
+          stopifnot(packageVersion("BiocCheck") >= package_version("1.50.0"))
           result <- BiocCheck::BiocCheck(".")
           if (length(result$error) || length(result$warning))
             stop("BiocCheck reported errors or warnings")

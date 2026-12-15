@@ -124,27 +124,4 @@ fitted <- lot_from_flexmix_clusters(lot_glucold_ots,
 )
 lot_results(fitted)$flexmix_selected_k
 
-# These multi-feature model examples are excluded from routine checks
-# because fitting all GLUCOLD features can be slow on build machines.
-# Run them explicitly with example(..., run.donttest = TRUE).
-\donttest{
-data("lot_glucold_ots")
-
-lot_flexmix <- lot_from_flexmix_clusters(
-  object = lot_glucold_ots,
-  assay = "transcriptomics",
-  group = "ICS 6 months then withdrawal",
-  visits = c(
-    "Baseline",
-    "6 Months",
-    "30 Months"
-  ),
-  trajectory_source = "estimated",
-  trajectory_estimator = "masigpro",
-  k = 2:5,
-  purity_threshold = 0.90,
-  required_passing_fraction = 0.80,
-  min_cluster_size = 5
-)
-}
 }

@@ -74,97 +74,46 @@
 #'
 #' plot
 lot_plot_cluster_trajectory_arms <- function(
-  object,
-  clusters = NULL,
-  groups = NULL,
-  top_n = NULL,
-  min_proportion = 0,
-  show_counts = TRUE,
-  show_percent = TRUE,
-  scale_width = TRUE,
-  ncol = NULL
+    object,
+    clusters = NULL,
+    groups = NULL,
+    top_n = NULL,
+    min_proportion = 0,
+    show_counts = TRUE,
+    show_percent = TRUE,
+    scale_width = TRUE,
+    ncol = NULL
 ) {
-  # ---------------------------------------------------------------------------
-  # Validate input
-  # ---------------------------------------------------------------------------
+    # ------------------------------------------------------------------------
+    # Validate input
+    # ------------------------------------------------------------------------
 
-  # Normalise options
-  stage <- .arms_normalise_options(object, top_n, min_proportion)
-  top_n <- stage$top_n
-  plot_data <- stage$plot_data
-  # Filter clusters
-  stage <- .arms_filter_clusters(clusters, plot_data)
-  plot_data <- stage$plot_data
-  # Filter groups
-  stage <- .arms_filter_groups(groups, plot_data)
-  plot_data <- stage$plot_data
-  # Apply minimum proportion and top-N filters
-  stage <- .arms_apply_minimum_proportion_and_top_n_filters(top_n, min_proportion, plot_data)
-  plot_data <- stage$plot_data
-  # Create panel identifiers and arm positions
-  stage <- .arms_create_panel_identifiers_and_arm_positions(plot_data)
-  plot_data <- stage$plot_data
-  # Build labels
-  stage <- .arms_build_labels(show_counts, show_percent, plot_data)
-  plot_data <- stage$plot_data
-  # Calculate arrow width
-  stage <- .arms_calculate_arrow_width(scale_width, plot_data)
-  plot_data <- stage$plot_data
-  node_data <- stage$node_data
-  ggplot2::ggplot() +
-    ggplot2::geom_segment(
-      data = plot_data, ggplot2::aes(
-        x = 0.08, y = 0,
-        xend = 0.78, yend = .data$end_y, colour = .data$topology_label, linewidth = .data$arm_width
-      ),
-      lineend = "round", arrow = grid::arrow(length = grid::unit(0.16, "inches"), type = "closed")
-    ) +
-    ggplot2::geom_point(
-      data = node_data, ggplot2::aes(x = .data$node_x, y = .data$node_y),
-      size = 8, shape = 21, fill = "grey20", colour = "grey20"
-    ) +
-    ggplot2::geom_text(
-      data = node_data,
-      ggplot2::aes(x = .data$node_x, y = .data$node_y - 0.28, label = .data$cluster_id),
-      fontface = "bold", size = 3.3
-    ) +
-    ggplot2::geom_label(
-      data = plot_data, ggplot2::aes(
-        x = 0.92,
-        y = .data$end_y, label = .data$arm_label, fill = .data$topology_label
-      ), hjust = 0,
-      colour = "white", fontface = "bold", size = 3.1, linewidth = 0, label.padding = grid::unit(
-        0.16,
-        "lines"
-      ), show.legend = FALSE
-    ) +
-    ggplot2::facet_wrap(
-      facets = ggplot2::vars(.data$panel_id),
-      ncol = ncol
-    ) +
-    ggplot2::scale_x_continuous(limits = c(-0.18, 1.65), expand = c(
-      0,
-      0
-    )) +
-    ggplot2::scale_y_continuous(limits = c(-1.3, 1.3), expand = c(0, 0)) +
-    ggplot2::scale_linewidth_identity() +
-    ggplot2::labs(title = "Trajectory arms within molecular-feature clusters", subtitle = paste0(
-      "One cluster may contain multiple longitudinal OTS patterns; ",
-      "arrow width represents the within-cluster proportion."
-    ), colour = "Trajectory class") +
-    ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::theme_void(base_size = 11) +
-    ggplot2::theme(
-      plot.title = ggplot2::element_text(
-        face = "bold",
-        size = 13
-      ), plot.subtitle = ggplot2::element_text(size = 10, margin = ggplot2::margin(b = 12)),
-      strip.text = ggplot2::element_text(face = "bold", size = 10), panel.spacing = grid::unit(
-        1.3,
-        "lines"
-      ), legend.position = "bottom", plot.margin = ggplot2::margin(
-        10, 75, 10,
-        10
-      )
+    # Normalise options
+    stage <- .arms_normalise_options(object, top_n, min_proportion)
+    top_n <- stage$top_n
+    plot_data <- stage$plot_data
+    # Filter clusters
+    stage <- .arms_filter_clusters(clusters, plot_data)
+    plot_data <- stage$plot_data
+    # Filter groups
+    stage <- .arms_filter_groups(groups, plot_data)
+    plot_data <- stage$plot_data
+    # Apply minimum proportion and top-N filters
+    stage <- .arms_apply_minimum_proportion_and_top_n_filters(
+        top_n,
+        min_proportion, plot_data
     )
+    plot_data <- stage$plot_data
+    # Create panel identifiers and arm positions
+    stage <- .arms_create_panel_identifiers_and_arm_positions(plot_data)
+    plot_data <- stage$plot_data
+    # Build labels
+    stage <- .arms_build_labels(show_counts, show_percent, plot_data)
+    plot_data <- stage$plot_data
+    # Calculate arrow width
+    stage <- .arms_calculate_arrow_width(scale_width, plot_data)
+    plot_data <- stage$plot_data
+    node_data <- stage$node_data
+    .arms_render_plot(plot_data, node_data, ncol)
+
 }

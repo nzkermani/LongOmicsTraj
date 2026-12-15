@@ -12,166 +12,12 @@
 #' @return A `DataFrame` containing Ordinal Trajectory State assignments.
 #'
 #' @keywords internal
-.compute_ots <- function(
-  deltas,
-  thresholds
-) {
-  required_deltas <- c(
-    "object_id",
-    "object_type",
-    "assay",
-    "group",
-    "estimator",
-    "transition_index",
-    "from_visit",
-    "to_visit",
-    "transition",
-    "delta_hat"
-  )
-
-  required_thresholds <- c(
-    "object_id",
-    "assay",
-    "delta_g"
-  )
-
-  missing_deltas <- setdiff(
-    required_deltas,
-    colnames(deltas)
-  )
-
-  missing_thresholds <- setdiff(
-    required_thresholds,
-    colnames(thresholds)
-  )
-
-  if (length(missing_deltas) > 0L) {
-    stop(
-      "`deltas` is missing required columns: ",
-      paste(
-        missing_deltas,
-        collapse = ", "
-      ),
-      call. = FALSE
-    )
-  }
-
-  if (length(missing_thresholds) > 0L) {
-    stop(
-      "`thresholds` is missing required columns: ",
-      paste(
-        missing_thresholds,
-        collapse = ", "
-      ),
-      call. = FALSE
-    )
-  }
-
-  d <- data.table::as.data.table(
-    as.list(deltas)
-  )
-
-  t <- data.table::as.data.table(
-    as.list(thresholds)
-  )
-
-  t <- t[
-    ,
-    .(
-      object_id,
-      assay,
-      delta_g
-    )
-  ]
-
-  data.table::setkeyv(
-    d,
-    c(
-      "object_id",
-      "assay"
-    )
-  )
-
-  data.table::setkeyv(
-    t,
-    c(
-      "object_id",
-      "assay"
-    )
-  )
-
-  d <- t[d]
-
-  if (anyNA(d$delta_g)) {
-    missing_ids <- unique(
-      d$object_id[
-        is.na(d$delta_g)
-      ]
-    )
-
-    stop(
-      "Missing thresholds for objects: ",
-      paste(
-        utils::head(
-          missing_ids,
-          10L
-        ),
-        collapse = ", "
-      ),
-      call. = FALSE
-    )
-  }
-
-  d[
-    ,
-    state := "flat"
-  ]
-
-  d[
-    delta_hat > delta_g,
-    state := "up"
-  ]
-
-  d[
-    delta_hat < -delta_g,
-    state := "down"
-  ]
-
-  data.table::setorderv(
-    d,
-    c(
-      "object_id",
-      "object_type",
-      "assay",
-      "group",
-      "estimator",
-      "transition_index"
-    )
-  )
-
-  ots_dt <- d[
-    ,
-    .(
-      topology_label = paste(
-        state,
-        collapse = "_"
-      ),
-      n_transitions = .N
-    ),
-    by = .(
-      object_id,
-      object_type,
-      assay,
-      group,
-      estimator
-    )
-  ]
-
-  S4Vectors::DataFrame(
-    as.data.frame(ots_dt)
-  )
+.compute_ots <- function(deltas, thresholds) {
+    .ots_validate_columns(deltas, thresholds)
+    changes <- .ots_join_thresholds(deltas, thresholds)
+    changes <- .ots_assign_states(changes)
+    .ots_combine_states(changes)
 }
-
 
 #' Map molecular changes to Ordinal Trajectory States
 #'
@@ -210,62 +56,55 @@
 #' @rdname lot_map_to_ots
 #' @export
 methods::setMethod(
-  "lot_map_to_ots",
-  "LongOmicsTraj",
-  function(
-    object,
-    visits,
-    overwrite = FALSE,
-    ...
-  ) {
-    if (
-      nrow(lot_ots(object)) > 0L &&
-        !isTRUE(overwrite)
-    ) {
-      message(
-        "OTS labels already exist. ",
-        "Use `overwrite = TRUE` to recompute."
-      )
+    "lot_map_to_ots",
+    "LongOmicsTraj",
+    function(object,
+                visits,
+                overwrite = FALSE,
+                ...) {
+        if (nrow(lot_ots(object)) > 0L && !isTRUE(overwrite)) {
+            message(
+                "OTS labels already exist. ",
+                "Use `overwrite = TRUE` to recompute."
+            )
 
-      return(object)
-    }
+            return(object)
+        }
 
-    if (nrow(lot_deltas(object)) == 0L) {
-      stop(
-        "No deltas found. Run `lot_compute_deltas()` before ",
-        "`lot_map_to_ots()`.",
-        call. = FALSE
-      )
-    }
+        if (nrow(lot_deltas(object)) == 0L) {
+            stop(
+                "No deltas found. Run `lot_compute_deltas()` before ",
+                "`lot_map_to_ots()`.",
+                call. = FALSE
+            )
+        }
 
-    if (nrow(lot_thresholds(object)) == 0L) {
-      stop(
-        "No thresholds found. Run `lot_compute_thresholds()` before ",
-        "`lot_map_to_ots()`.",
-        call. = FALSE
-      )
-    }
+        if (nrow(lot_thresholds(object)) == 0L) {
+            stop(
+                "No thresholds found. Run `lot_compute_thresholds()` before ",
+                "`lot_map_to_ots()`.",
+                call. = FALSE
+            )
+        }
 
-    lot_ots(object) <- .compute_ots(
-      deltas = lot_deltas(object),
-      thresholds = lot_thresholds(object)
-    )
-
-    lot_history(object) <- c(
-      lot_history(object),
-      list(
-        list(
-          step = "lot_map_to_ots",
-          time = Sys.time(),
-          visits = visits
+        lot_ots(object) <- .compute_ots(
+            deltas = lot_deltas(object),
+            thresholds = lot_thresholds(object)
         )
-      )
-    )
 
-    methods::validObject(
-      object
-    )
+        lot_history(object) <- c(
+            lot_history(object),
+            list(
+                list(
+                    step = "lot_map_to_ots",
+                    time = Sys.time(),
+                    visits = visits
+                )
+            )
+        )
 
-    object
-  }
+        methods::validObject(object)
+
+        object
+    }
 )
