@@ -1,175 +1,88 @@
-# Review of the remaining BiocCheck notes
+# BiocCheck note disposition — version 0.99.4
 
-## Current follow-up revision
+## Completed validation
 
-The follow-up refactors all eleven previously identified functions at or
-above 100 lines. The source audit now finds a maximum of 98 lines, and no
-function spans 100 lines. A CI audit enforces this boundary. Functions above
-50 lines still trigger the advisory style recommendation; that note is not
-claimed to have disappeared.
+Validated commit: `4d4547f08b3a916e41e63f1b8f8b1ce797dceaa0`.
+[Successful run](https://github.com/nzkermani/LongOmicsTraj/actions/runs/49492809178),
+job 152363380976, completed 15 December 2026.
 
-Vignette R chunks now use four-space formatting. Ordinary prose and long
-chunk headers were wrapped or moved into knitr option templates. Only intact
-URLs and Markdown comparison-table rows remain above 80 source characters.
-The disabled external-data templates were corrected to valid R syntax; they
-remain disabled because they require user-supplied inputs.
-
-The maintainer chose GPL (>= 3). DESCRIPTION now records that choice and
-BiocType: Software, with Software removed from biocViews. Version is 0.99.4.
-
-Subscription has been submitted according to the maintainer. Email confirmation
-is still awaiting confirmation; do not claim verified membership yet.
-
-Regression comparisons with the previous implementation match for all four
-centring modes, cluster centres and memberships, OTS evaluation tables, summary
-selection, all five threshold rules, spatial pseudobulk output, FlexMix model
-selection and result tables, and trajectory plot-layer data. The vignette
-formatting audit preserves 63 chunk expression trees apart from explicit
-single-statement braces; all six moved figure-option sets retain their values.
-Targeted tests pass under the local R 4.5 compatibility environment. New R 4.6
-validation results are recorded in PR #9; the completed validation below is historical evidence
-for the preceding source commit and must not be presented as a new run.
-
-## Previous validated revision and its note disposition
-
-Reviewed against the [reviewer's checklist](https://github.com/Bioconductor/BiocContributions/issues/125#issuecomment-7328399107).
-This is a disposition record, not a claim that every reviewer request is closed.
-
-## Validation evidence
-
-Package-source commit: `7a672f2a26c0828cc48854ee2d36d2a14732ae36`.
-
-[Successful validation run](https://github.com/nzkermani/LongOmicsTraj/actions/runs/49264556418):
-R 4.6.2, Bioconductor 3.24, BiocCheck 1.48.1.
-
-- R CMD check: Status: OK; no errors, warnings or notes.
-- Tests: 226 assertions passed; no failures, warnings or skips.
+- R 4.6.2; Bioconductor 3.24; BiocCheck 1.50.0.
+- R CMD check: Status: OK; zero errors, warnings and notes.
+- Tests: 251 assertions passed; zero failures, warnings and skips.
 - Examples and vignette rebuilding passed.
-- Test coverage: 80.36%.
-- BiocCheck: no errors, no warnings, five notes.
+- Coverage: 80.97%; CI's 70% threshold passed.
+- BiocCheck: zero errors, zero warnings, five notes.
+- Literal function-length audit passed: no function spans 100 lines;
+  maximum 98 lines.
 
-The printing, diagnostic-paste and donttest-example notes are no longer reported.
+The printing, diagnostic-paste and donttest notes are no longer reported.
+DESCRIPTION records License: GPL (>= 3) and BiocType: Software;
+Software was removed from biocViews.
 
-## Disposition of the five notes
+## Remaining notes and proposed disposition
 
-| Note | Evidence | Disposition |
-|---|---|---|
-| Function length | 77 functions exceed 50 physical lines; the longest is 143 lines. Eleven parsed source functions still span at least 100 lines. | **Open: further refactoring required.** The reviewer explicitly objects to literal hundreds of lines. A separate count of at most 48 statements does not close that request. |
-| Multiple NEWS files | The checker repeats the identical LongOmicsTraj/NEWS.md path three times. The tracked tree and a clean git-export archive each contain exactly one NEWS file, NEWS.md. | **Documented source-tree false positive.** Retain NEWS.md. Workspace duplication is a possible explanation; the internal cause has not been established. |
-| Long lines | 64 findings: 11 in generated Rd help and 53 in vignettes. None in package R source, tests or data-generation scripts. | **Partial style exception proposed.** Complete link targets, Markdown table rows and generator-controlled layout can reasonably remain. Ordinary long prose, chunk headers and executable vignette code remain cleanup. |
-| Indentation | The checker reports 1,150 findings, with examples in help files and vignettes. R source, tests and data-generation scripts use multiples of four spaces. | **Partial style exception proposed.** Standard generated-help indentation and Markdown nesting can be retained. Two-space executable vignette code remains cleanup. |
-| Bioc-Devel subscription cannot be verified | Verification requires administrator credentials. No maintainer confirmation has been supplied. | **Pending confirmation.** A verification limitation does not establish that the maintainer is subscribed. |
+### 1. Function length: style exception proposed
 
-The reviewer generally permits code-style exceptions, but makes a stronger,
-specific request about long functions. Proposed exceptions are requests for
-acceptance, not acceptance already granted.
+BiocCheck identifies 79 functions exceeding its recommended 50 physical
+lines. The maximum is 98 lines, in
+.spaghetti_build_feature_level_trajectory_matrix(). All eleven functions
+previously spanning at least 100 lines have been split into named internal
+stages with explicit inputs and outputs. CI prevents a return to 100-line
+functions.
 
-## Previous function-length inventory (now refactored)
+The residual recommendation is real, not a false positive. We propose
+retaining the current bounded helpers where further splitting would separate
+a coherent operation. This does not claim that every function satisfies the
+50-line recommendation or that the reviewer has accepted the exception.
 
-The original 1,462-line function has been decomposed. OTS mapping, GAM fitting,
-empirical aggregation and spaghetti plotting now have separately tested stages.
-The following spans identified the eleven functions targeted by the current
-refactoring. They are historical measurements, not the current lengths.
-Line numbers refer to the validated source commit; S4 methods are named by
-their generic rather than the checker's anonymous-function label.
+Focused tests cover numerical transformations, alignment and invalid inputs.
+One-time comparisons with the preceding implementation matched centring,
+clustering, OTS metrics, threshold rules, spatial aggregation, FlexMix model
+selection and trajectory plot-layer data.
 
-| File and line | Function | Physical source span |
-|---|---|---:|
-| R/compute-deltas.R:87 | lot_compute_deltas method | 109 |
-| R/flexmix-helpers.R:242 | .flexmix_construct_one_longitudinal_trajectory_per_feature | 124 |
-| R/lot_from_clusters.R:56 | lot_from_clusters method | 143 |
-| R/lot_from_flexmix_clusters.R:79 | lot_from_flexmix_clusters | 129 |
-| R/lot_plot_cluster_topology.R:175 | lot_plot_cluster_topology | 116 |
-| R/lot_plot_cluster_trajectory_arms.R:76 | lot_plot_cluster_trajectory_arms | 114 |
-| R/lot_plot_trajectory.R:41 | lot_plot_trajectory | 104 |
-| R/ots_metrics.R:13 | .build_cluster_eval_table | 116 |
-| R/spatial.R:110 | lot_spatial_pseudobulk | 103 |
-| R/summary-helpers.R:135 | .summary_summarise_ots_results | 126 |
-| R/threshold-helpers.R:80 | .threshold_threshold_statistics | 103 |
+### 2. Multiple NEWS files: source-tree false positive
 
-Prioritise these functions, then assess the remaining 51-99-line functions.
-Separate validation, calculation, aggregation, rendering and result storage
-where they have distinct responsibilities. Add focused numerical, alignment
-and error-condition tests for the extracted stages. Removing whitespace or
-introducing arbitrary fragments is not a resolution.
+The current checker lists LongOmicsTraj/NEWS.md three times, with identical
+paths. The tracked source and clean git-export inventory contain one NEWS
+file, NEWS.md. Retain that single file; no duplicate source file is available
+to remove. The internal cause of the repeated report has not been established.
+If separate NEWS files occur in a submitted tarball, investigate that archive
+rather than assuming this disposition applies.
 
-## NEWS exception and its limits
+### 3. Long lines: documentation layout exception proposed
 
-Both `git ls-files '*NEWS*'` and an inventory of a clean
-`git archive --format=tar` export identify one NEWS file: NEWS.md.
-The CI note lists the same relative path three times. This supports treating
-the source-tree finding as a false positive; it does not prove the checker's
-internal cause.
+Twelve vignette lines exceed 80 characters: three intact links and nine
+Markdown comparison-table rows. Ordinary prose, chunk headers and executable
+code have been reformatted. Splitting complete table rows would break their
+Markdown structure. Preserve these specific links and table rows.
 
-Suggested reviewer response:
+### 4. Indentation: documentation layout exception proposed
 
-> The tracked source and a clean git export contain one NEWS file, NEWS.md.
-> The CI checker repeats that same path three times. We have retained the
-> single correctly named file.
+BiocCheck reports 63 lines not indented by multiples of four spaces.
+Inspection of vignette sources identifies YAML metadata, numbered-list
+continuations and a preformatted workflow diagram. These are document
+structures, not executable R indentation. Vignette R chunks use four-space
+formatting. Preserve the document nesting and diagram alignment.
+Raw-text indentation inventories and the checker's filtered count differ;
+do not conflate their totals.
 
-If distinct NEWS files are reproduced in the submitted R source tarball,
-investigate them rather than dismissing them using the git-export evidence.
+### 5. Bioc-Devel: subscription confirmed; automated verification restricted
 
-## Formatting exceptions and remaining cleanup
-
-An independent raw-text audit found:
-
-| Location | Lines over 80 characters | Nonblank leading indentation not divisible by four |
-|---|---:|---:|
-| R source | 0 | 0 |
-| Tests | 0 | 0 |
-| Data-generation scripts | 0 | 0 |
-| Generated man pages | 11 | 579 |
-| Vignette sources | 53 | 586 |
-
-The raw indentation count is not identical to BiocCheck's filtered count;
-the two measurements should not be conflated.
-
-Complete URLs and rows of the requested comparison table are reasonable
-line-width exceptions. Splitting a Markdown table row changes its structure.
-Generated help should remain consistent with its roxygen sources: source-level
-wrapping and normal regeneration are preferable to hand edits that will be
-overwritten.
-
-Not all documentation formatting is unavoidable. Long explanatory prose,
-long chunk headers and executable code in spatial-depth.Rmd can be reformatted.
-Similarly, Markdown nesting and generated-help conventions justify only those
-specific layouts, not all two-space R code in vignettes. Record this as
-remaining cleanup unless the reviewer explicitly accepts the style notes.
-
-## Subscription confirmation
-
-The maintainer should confirm subscription using the email in DESCRIPTION,
-or subscribe at https://stat.ethz.ch/mailman/listinfo/bioc-devel and complete
-the confirmation process. No subscription has been created and no message
-sent on the maintainer's behalf.
-
-Only after confirmation may the response say that the maintainer is subscribed
-and the automated note reflects restricted verification. Until then this item
-is pending, not an exemption.
-
-## Additional reviewer requests outside these five notes
-
-The successful automated checks do not close every unchecked review item.
-The reviewed DESCRIPTION still has:
-
-- License: GPL-3. The reviewer requests a justification or consideration of
-  GPL (>= 3). The response draft does not provide that justification.
-  No change of the maintainer's licensing intent is inferred.
-- No BiocType field, while Software remains in biocViews. The reviewer
-  explicitly requests that metadata change.
-
-These requests also need resolution before claiming the complete review is
-addressed.
+The maintainer completed subscription using the email in DESCRIPTION.
+The welcome email was observed on 15 December 2026. No private email body,
+confirmation token or mailing-list password is included in this repository.
+BiocCheck explicitly states that membership verification requires
+administrator credentials. The note therefore remains an automated
+verification limitation, with membership independently confirmed.
 
 ## Scope and submission status
 
-The review/ directory is excluded by .Rbuildignore. The current follow-up
-changes package code, metadata and vignette source, so it requires a new
-validation run. The successful run listed above applies only to its identified
-previous source commit.
+These are documented proposed exceptions, not reviewer approval. The latest
+checks support the identified source commit; they do not establish that every
+reviewer checklist item has been accepted.
 
-Keep the PR as a draft until the new validation is complete. Do not post the
-response as complete, merge into main
-or update staging until the open requests have been addressed or explicitly
-accepted by the reviewer.
+This record and the response draft are in review/, excluded by .Rbuildignore.
+Updating these records changes no package code, documentation, tests or build
+inputs, so it does not require repeating the successful package checks.
+PR #9 remains a draft. Main and staging have not been updated. The reviewer
+response has not been posted.
