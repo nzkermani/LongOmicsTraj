@@ -137,6 +137,7 @@ The expression matrix should have genes in rows and samples in columns. The meta
 expr_use <- as.matrix(expr_use)
 storage.mode(expr_use) <- "numeric"
 
+## Accept any table-like input, such as a tibble read from a file
 meta_use <- as.data.frame(meta_use)
 
 required_columns <- c(
@@ -308,13 +309,7 @@ lot_emp <- lot_map_to_ots(
   overwrite = TRUE
 )
 
-head(
-as.data.frame(
-  lot_ots(
-    lot_emp
-  )
-)
-)
+head(lot_ots(lot_emp))
 ```
 
 Each gene is assigned an Ordinal Trajectory State such as:
@@ -360,13 +355,7 @@ lot_mas <- lot_map_to_ots(
   overwrite = TRUE
 )
 
-head(
- as.data.frame(
-  lot_ots(
-    lot_mas
-  )
-)
-)
+head(lot_ots(lot_mas))
 ```
 
 ## OTS distribution
@@ -374,6 +363,7 @@ head(
 The first summary shows how trajectory labels are distributed across treatment groups.
 
 ```{r ots-distribution-data}
+## dplyr needs a base data.frame, so the DataFrame is converted here
 ots_results <- as.data.frame(
   lot_ots(
   lot_mas
@@ -478,17 +468,14 @@ withdrawal_specific <- lot_query(
   )
 )
 
-withdrawal_specific <- as.data.frame(
-  withdrawal_specific
-)
-
 head(withdrawal_specific)
 ```
 
 ## Query result summary
 
 ```{r query-summary-data}
-query_distribution <- withdrawal_specific |>
+## dplyr needs a base data.frame, so the DataFrame is converted here
+query_distribution <- as.data.frame(withdrawal_specific) |>
   dplyr::count(
     group,
     topology_label,
@@ -537,7 +524,8 @@ p_query
 Select genes representing different OTS classes where possible.
 
 ```{r select-genes}
-example_genes <- withdrawal_specific |>
+## dplyr needs a base data.frame, so the DataFrame is converted here
+example_genes <- as.data.frame(withdrawal_specific) |>
   dplyr::distinct(
     object_id,
     topology_label
@@ -569,6 +557,7 @@ example_genes
 expr <- expr_use
 clinical_data <- meta_use
 
+## tidyr reshapes data.frames, so the matrix is converted here
 expression_long <- as.data.frame(
   expr[
     example_genes,

@@ -43,9 +43,7 @@
 #'
 #' se <- experiments[["transcriptomics"]]
 #'
-#' metadata <- as.data.frame(
-#'   SummarizedExperiment::colData(se)
-#' )
+#' metadata <- SummarizedExperiment::colData(se)
 #'
 #' ## Define chronological visit order
 #' metadata$visit <- factor(
@@ -67,10 +65,7 @@
 #' )
 #'
 #' ## Return the updated metadata to the experiment
-#' SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-#'   metadata,
-#'   row.names = rownames(metadata)
-#' )
+#' SummarizedExperiment::colData(se) <- metadata
 #'
 #' experiments[["transcriptomics"]] <- se
 #'
@@ -93,9 +88,7 @@
 #' )
 #'
 #' ## Inspect the Visit Mean Matrix
-#' utils::head(
-#'   as.data.frame(lot_vmm(lot_masigpro))
-#' )
+#' head(lot_vmm(lot_masigpro))
 #' }
 #' @export
 methods::setMethod(

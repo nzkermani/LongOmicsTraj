@@ -46,7 +46,7 @@
 #'   mode = "majority"
 #' )
 #'
-#' as.data.frame(consensus)
+#' consensus
 #'
 #' @rdname lot_consensus
 #' @export

@@ -78,9 +78,7 @@ experiments <- MultiAssayExperiment::experiments(
 
 se <- experiments[[assay_name]]
 
-metadata <- as.data.frame(
-  SummarizedExperiment::colData(se)
-)
+metadata <- SummarizedExperiment::colData(se)
 
 metadata$visit <- factor(
   metadata$visit,
@@ -96,10 +94,7 @@ stopifnot(
   !anyNA(metadata$visit)
 )
 
-SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-  metadata,
-  row.names = rownames(metadata)
-)
+SummarizedExperiment::colData(se) <- metadata
 
 experiments[[assay_name]] <- se
 
@@ -133,9 +128,7 @@ lot_features <- lot_from_empirical(
   verbose = FALSE
 )
 
-utils::head(
-  as.data.frame(lot_vmm(lot_features))
-)
+head(lot_vmm(lot_features))
 ```
 
 # Map feature trajectories to OTS labels
@@ -211,28 +204,18 @@ The cluster memberships, cluster sizes, cluster profiles and clustering
 diagnostics are stored in the `results` slot.
 
 ```{r inspect-clustering-results}
-as.data.frame(
-  lot_results(lot_clusters)$cluster_sizes
-)
+lot_results(lot_clusters)$cluster_sizes
 
-as.data.frame(
-  lot_results(lot_clusters)$cluster_diagnostics
-)
+lot_results(lot_clusters)$cluster_diagnostics
 
-utils::head(
-  as.data.frame(
-    lot_results(lot_clusters)$cluster_membership
-  )
-)
+head(lot_results(lot_clusters)$cluster_membership)
 ```
 
 The VMM now contains cluster-centre trajectories rather than gene-level
 trajectories.
 
 ```{r inspect-cluster-vmm}
-utils::head(
-  as.data.frame(lot_vmm(lot_clusters))
-)
+head(lot_vmm(lot_clusters))
 ```
 
 # Map cluster centres to topology labels
@@ -265,9 +248,7 @@ lot_clusters <- lot_map_to_ots(
   verbose = FALSE
 )
 
-as.data.frame(
-  lot_ots(lot_clusters)
-)
+lot_ots(lot_clusters)
 ```
 
 These cluster-centre OTS labels describe the representative trajectory of each
@@ -281,13 +262,9 @@ When feature-level OTS labels are present before clustering,
 `cluster_ots_distribution`.
 
 ```{r cluster-ots-distribution}
-cluster_ots_distribution <- as.data.frame(
-  lot_results(lot_clusters)$cluster_ots_distribution
-)
+cluster_ots_distribution <- lot_results(lot_clusters)$cluster_ots_distribution
 
-utils::head(
-  cluster_ots_distribution
-)
+head(cluster_ots_distribution)
 ```
 
 ## Trajectory-arm plot
@@ -315,6 +292,7 @@ each cluster-group combination. Entropy provides a complementary measure of
 within-cluster topology heterogeneity.
 
 ```{r cluster-purity}
+## dplyr needs a base data.frame, so the DataFrame is converted here
 purity_assignments <- as.data.frame(
   lot_results(lot_clusters)$gene_ots
 ) |>
@@ -347,14 +325,10 @@ same dominant topology. `lot_cluster_topology_score()` therefore reports
 topology coverage and duplicate topology counts separately from purity.
 
 ```{r topology-score}
-cluster_diagnostics <- as.data.frame(
-  lot_results(lot_clusters)$cluster_diagnostics
-)
+cluster_diagnostics <- lot_results(lot_clusters)$cluster_diagnostics
 
 minimum_cluster_size <- min(
-  as.data.frame(
-    lot_results(lot_clusters)$cluster_sizes
-  )$n_features
+  lot_results(lot_clusters)$cluster_sizes$n_features
 )
 
 topology_score <- lot_cluster_topology_score(
@@ -379,6 +353,7 @@ multiple clusters share the same dominant temporal behaviour.
 Cluster profiles are available in both raw and scaled form.
 
 ```{r cluster-centre-plot, fig.cap="Scaled cluster-centre trajectories across treatment groups and visits."}
+## dplyr and ggplot2 need a base data.frame, so the DataFrame is converted here
 cluster_profiles <- as.data.frame(
   lot_results(lot_clusters)$cluster_profiles
 ) |>
@@ -442,9 +417,7 @@ lot_pam <- lot_from_clusters(
   verbose = FALSE
 )
 
-as.data.frame(
-  lot_results(lot_pam)$cluster_diagnostics
-)
+lot_results(lot_pam)$cluster_diagnostics
 ```
 
 # Topology-aware FlexMix clustering within one treatment arm
@@ -483,9 +456,7 @@ lot_flexmix <- lot_from_flexmix_clusters(
   verbose = FALSE
 )
 
-as.data.frame(
-  lot_results(lot_flexmix)$flexmix_model_comparison
-)
+lot_results(lot_flexmix)$flexmix_model_comparison
 
 lot_results(lot_flexmix)$flexmix_selected_k
 
@@ -550,6 +521,7 @@ Genes assigned to selected FlexMix clusters can be retrieved from the stored
 assignment table and visualised using the original longitudinal measurements.
 
 ```{r representative-genes, eval=requireNamespace("flexmix", quietly=TRUE)}
+## dplyr needs a base data.frame, so the DataFrame is converted here
 assignments <- as.data.frame(
   lot_results(lot_flexmix)$flexmix_gene_assignments
 )

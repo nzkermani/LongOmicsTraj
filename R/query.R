@@ -228,9 +228,7 @@ NOT <- function(x) {
 #'
 #' nrow(flat)
 #'
-#' utils::head(
-#'   as.data.frame(flat)
-#' )
+#' head(flat)
 #' @rdname lot_query
 #' @export
 methods::setMethod(

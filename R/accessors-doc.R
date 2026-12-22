@@ -81,41 +81,24 @@
 #' ## Inspect the visit-level molecular estimates.
 #' vmm <- lot_vmm(lot_glucold_ots)
 #' dim(vmm)
-#' utils::head(as.data.frame(vmm))
+#' head(vmm)
 #'
 #' ## Examine the estimated changes between adjacent visits.
 #' deltas <- lot_deltas(lot_glucold_ots)
 #' dim(deltas)
-#' utils::head(
-#'   as.data.frame(deltas)[
-#'     ,
-#'     c(
-#'       "object_id",
-#'       "group",
-#'       "transition",
-#'       "delta_hat"
-#'     )
-#'   ]
+#' head(
+#'   deltas[, c("object_id", "group", "transition", "delta_hat")]
 #' )
 #'
 #' ## Inspect the thresholds used to classify molecular changes.
 #' thresholds <- lot_thresholds(lot_glucold_ots)
-#' utils::head(
-#'   as.data.frame(thresholds)[
-#'     ,
-#'     c(
-#'       "object_id",
-#'       "threshold_method",
-#'       "delta_g"
-#'     )
-#'   ]
+#' head(
+#'   thresholds[, c("object_id", "threshold_method", "delta_g")]
 #' )
 #'
 #' ## Inspect the resulting Ordinal Trajectory States.
 #' ots <- lot_ots(lot_glucold_ots)
-#' table(
-#'   as.data.frame(ots)$topology_label
-#' )
+#' table(ots$topology_label)
 #'
 #' ## Relationships and additional results may be empty when no
 #' ## clustering analysis has been performed.

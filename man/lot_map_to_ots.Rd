@@ -49,9 +49,5 @@ fitted <- lot_map_to_ots(
   overwrite = TRUE
 )
 
-utils::head(
-  as.data.frame(
-    lot_ots(fitted)
-  )
-)
+head(lot_ots(fitted))
 }

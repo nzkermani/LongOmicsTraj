@@ -117,31 +117,16 @@
   list(subject_values = subject_values, visit_values = visit_values, group_values = group_values)
 }
 
-# Identify available estimators
+# Identify available estimators, from the trajectories and the OTS table
 .show_estimators <- function(object) {
-  estimator_values <- character(0)
-
-  if (
-    "ots" %in% methods::slotNames(object) &&
-      nrow(lot_ots(object)) > 0L
-  ) {
-    ots_data <- as.data.frame(
-      lot_ots(object)
-    )
-
-    if ("estimator" %in% colnames(ots_data)) {
-      estimator_values <- sort(
-        unique(
-          as.character(
-            ots_data$estimator[
-              !is.na(ots_data$estimator)
-            ]
-          )
-        )
-      )
+  tables <- list(lot_vmm(object), lot_ots(object))
+  values <- unlist(lapply(tables, function(x) {
+    if (nrow(x) == 0L || !"estimator" %in% colnames(x)) {
+      return(character(0))
     }
-  }
-  list(estimator_values = estimator_values)
+    as.character(x$estimator[!is.na(x$estimator)])
+  }))
+  list(estimator_values = sort(unique(values)))
 }
 
 # Check which result slots contain data

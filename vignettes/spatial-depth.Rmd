@@ -185,7 +185,7 @@ Always look at the offsets that were removed. The shared shift is kept; only
 H2's upper-to-deep offset is large:
 
 ```{r offsets}
-off <- as.data.frame(lot_results(lot)$visit_centring)
+off <- lot_results(lot)$visit_centring
 off[order(-abs(off$offset)), ][1:4, ]
 ```
 
@@ -201,7 +201,7 @@ white matter in all three disease donors.
 ```{r query}
 hits <- lot_query(lot, conditions = list(H1 = "flat_flat", H2 = "flat_flat", H3 = "flat_flat",
                                          D1 = "flat_up", D2 = "flat_up", D3 = "flat_up"))
-found <- unique(as.data.frame(hits)$object_id)
+found <- unique(hits$object_id)
 c(found = length(found), true_positives = sum(found %in% genes[disease_genes]),
   planted = length(disease_genes))
 ```

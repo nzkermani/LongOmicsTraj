@@ -32,8 +32,6 @@
 #'   )
 #' )
 #'
-#' comparison <- as.data.frame(comparison)
-#'
 #' table(
 #'   comparison$estimator
 #' )

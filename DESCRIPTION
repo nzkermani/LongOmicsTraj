@@ -64,4 +64,4 @@ biocViews: Software, TimeCourse, Transcriptomics,
     Clustering, SystemsBiology
 BugReports: https://github.com/nzkermani/LongOmicsTraj/issues
 URL: https://github.com/nzkermani/LongOmicsTraj
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

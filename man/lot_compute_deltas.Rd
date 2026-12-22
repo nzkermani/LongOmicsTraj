@@ -82,9 +82,7 @@ fitted <- lot_compute_deltas(
   overwrite = TRUE
 )
 
-deltas <- as.data.frame(
-  lot_deltas(fitted)
-)
+deltas <- lot_deltas(fitted)
 
 utils::head(
   deltas[
@@ -107,6 +105,6 @@ centred <- lot_compute_deltas(
   center = "median"
 )
 
-as.data.frame(lot_results(centred)$visit_centring)
+lot_results(centred)$visit_centring
 
 }

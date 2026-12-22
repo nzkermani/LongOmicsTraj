@@ -46,3 +46,18 @@ test_that("show displays a useful object summary", {
     "masigpro"
   )
 })
+
+test_that("show lists the estimator before OTS labels exist", {
+  data("lot_glucold", package = "LongOmicsTraj")
+
+  fitted <- suppressMessages(lot_from_empirical(
+    object = lot_glucold,
+    assay = "transcriptomics",
+    visits = c("Baseline", "6 Months", "30 Months"),
+    overwrite = TRUE
+  ))
+
+  output_text <- paste(capture.output(show(fitted)), collapse = "\n")
+
+  expect_match(output_text, "Estimators\n  empirical")
+})

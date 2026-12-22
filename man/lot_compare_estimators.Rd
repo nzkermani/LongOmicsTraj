@@ -51,8 +51,6 @@ comparison <- lot_compare_estimators(
   )
 )
 
-comparison <- as.data.frame(comparison)
-
 table(
   comparison$estimator
 )

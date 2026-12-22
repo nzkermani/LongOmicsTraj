@@ -202,11 +202,7 @@
 #'   overwrite = TRUE
 #' )
 #'
-#' utils::head(
-#'   as.data.frame(
-#'     lot_ots(fitted)
-#'   )
-#' )
+#' head(lot_ots(fitted))
 #' @rdname lot_map_to_ots
 #' @export
 methods::setMethod(

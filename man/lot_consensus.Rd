@@ -65,6 +65,6 @@ consensus <- lot_consensus(
   mode = "majority"
 )
 
-as.data.frame(consensus)
+consensus
 
 }

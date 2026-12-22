@@ -7,6 +7,13 @@
 * The `print.lot_summary()` helpers now return the text of each section, and
   the print method writes it in one call; the printed output is unchanged.
 * Added `inst/CITATION` for the bioRxiv preprint.
+* Help-page examples and vignettes now show `DataFrame` results directly
+  instead of converting them with `as.data.frame()`. Conversions remain only
+  where the next step (dplyr, tidyr, ggplot2) needs a base `data.frame`.
+* `show()` now lists the estimator as soon as trajectories are fitted,
+  not only after OTS labels are assigned.
+* `lot_from_lmm()` no longer prints repeated *pbkrtest*/*lmerTest* messages;
+  it keeps only the marginal-mean estimates, which are unchanged.
 
 ## LongOmicsTraj 0.99.4
 

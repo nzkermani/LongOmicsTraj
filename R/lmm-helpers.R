@@ -207,10 +207,12 @@
 }
 
 # Use marginal means, with the existing fixed-effect prediction fallback.
+# Only the estimates are kept, so degrees of freedom are not computed.
 .lmm_marginal_means <- function(fit, df, group_col, visit_col, visits) {
   tryCatch(
     as.data.frame(emmeans::emmeans(fit,
-      specs = stats::as.formula(paste("~", group_col, "*", visit_col))
+      specs = stats::as.formula(paste("~", group_col, "*", visit_col)),
+      lmer.df = "asymptotic"
     )),
     error = function(e) .lmm_fallback_predictions(fit, df, group_col, visit_col, visits)
   )

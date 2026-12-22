@@ -56,9 +56,5 @@
 #'   overwrite = TRUE
 #' )
 #'
-#' utils::head(
-#'   as.data.frame(
-#'     lot_vmm(fitted)
-#'   )
-#' )
+#' head(lot_vmm(fitted))
 NULL

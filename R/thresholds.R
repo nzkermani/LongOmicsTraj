@@ -65,9 +65,7 @@
 #'   overwrite = TRUE
 #' )
 #'
-#' thresholds <- as.data.frame(
-#'   lot_thresholds(fitted)
-#' )
+#' thresholds <- lot_thresholds(fitted)
 #'
 #' utils::head(
 #'   thresholds[

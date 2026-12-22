@@ -78,7 +78,5 @@ flat <- lot_query(
 
 nrow(flat)
 
-utils::head(
-  as.data.frame(flat)
-)
+head(flat)
 }

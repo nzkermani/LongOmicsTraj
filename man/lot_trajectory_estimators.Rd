@@ -148,9 +148,7 @@ experiments <- MultiAssayExperiment::experiments(
 
 se <- experiments[["transcriptomics"]]
 
-metadata <- as.data.frame(
-  SummarizedExperiment::colData(se)
-)
+metadata <- SummarizedExperiment::colData(se)
 
 ## Define the chronological visit order
 metadata$visit <- factor(
@@ -169,10 +167,7 @@ stopifnot(
 )
 
 ## Return the updated metadata to the experiment
-SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-  metadata,
-  row.names = rownames(metadata)
-)
+SummarizedExperiment::colData(se) <- metadata
 
 experiments[["transcriptomics"]] <- se
 
@@ -193,9 +188,7 @@ lot_empirical <- lot_from_empirical(
 )
 
 ## Inspect the Visit Mean Matrix
-utils::head(
-  as.data.frame(lot_vmm(lot_empirical))
-)
+head(lot_vmm(lot_empirical))
 
 stopifnot(
   nrow(lot_vmm(lot_empirical)) == 852L,
@@ -231,9 +224,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
 
   se <- experiments[["transcriptomics"]]
 
-  metadata <- as.data.frame(
-    SummarizedExperiment::colData(se)
-  )
+  metadata <- SummarizedExperiment::colData(se)
 
   ## Define chronological visit order
   metadata$visit <- factor(
@@ -264,10 +255,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   )
 
   ## Return the updated metadata to the experiment
-  SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-    metadata,
-    row.names = rownames(metadata)
-  )
+  SummarizedExperiment::colData(se) <- metadata
 
   experiments[["transcriptomics"]] <- se
 
@@ -300,9 +288,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   )
 
   ## Inspect the Visit Mean Matrix
-  utils::head(
-    as.data.frame(lot_vmm(lot_gam))
-  )
+  print(head(lot_vmm(lot_gam)))
 
   stopifnot(
     nrow(lot_vmm(lot_gam)) == 852L,
@@ -363,9 +349,7 @@ experiments <- MultiAssayExperiment::experiments(
 
 se <- experiments[["transcriptomics"]]
 
-metadata <- as.data.frame(
-  SummarizedExperiment::colData(se)
-)
+metadata <- SummarizedExperiment::colData(se)
 
 ## Define chronological visit order
 metadata$visit <- factor(
@@ -387,10 +371,7 @@ stopifnot(
 )
 
 ## Return the updated metadata to the experiment
-SummarizedExperiment::colData(se) <- S4Vectors::DataFrame(
-  metadata,
-  row.names = rownames(metadata)
-)
+SummarizedExperiment::colData(se) <- metadata
 
 experiments[["transcriptomics"]] <- se
 
@@ -413,9 +394,7 @@ lot_masigpro <- lot_from_masigpro(
 )
 
 ## Inspect the Visit Mean Matrix
-utils::head(
-  as.data.frame(lot_vmm(lot_masigpro))
-)
+head(lot_vmm(lot_masigpro))
 }
 data("lot_glucold")
 
@@ -432,9 +411,5 @@ fitted <- lot_from_empirical(
   overwrite = TRUE
 )
 
-utils::head(
-  as.data.frame(
-    lot_vmm(fitted)
-  )
-)
+head(lot_vmm(fitted))
 }
