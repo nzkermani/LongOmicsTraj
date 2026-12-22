@@ -312,7 +312,7 @@
 
 # Preserve and summarise existing feature-level OTS
 .clusters_preserve_and_summarise_existing_feature_level_ots <- function(object, standardise_ids, require_gene_ots, verbose, cluster_map) {
-  gene_ots_available <- nrow(as.data.frame(lot_ots(object))) > 0L
+  gene_ots_available <- nrow(lot_ots(object)) > 0L
   if (isTRUE(require_gene_ots) && !gene_ots_available) {
     stop("Feature-level OTS results are required. ", "Run the feature-level trajectory pipeline before clustering.",
       call. = FALSE

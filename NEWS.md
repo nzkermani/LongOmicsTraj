@@ -1,5 +1,19 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.4
+
+* matrixStats moved from Suggests to Imports, as the threshold,
+  empirical-estimation and clustering code call it unconditionally.
+* BiocParallel, lme4, emmeans and mgcv moved from Imports to Suggests; they are
+  used only by `lot_from_lmm()` and `lot_from_gam()`, which check that they are
+  installed. The corresponding tests skip when they are not.
+* Fixed the x-axis label of `lot_plot_topology_deviation()`, which showed
+  "u2212" instead of a minus sign.
+* The GLUCOLD vignette now creates objects with the `LongOmicsTraj()`
+  constructor and no longer contains commented-out code.
+* The spatial vignette now uses BiocStyle, and its text matches the number of
+  permutations used in the example.
+
 ## LongOmicsTraj 0.99.3
 
 * Added an introductory vignette comparing related CRAN and Bioconductor tools.

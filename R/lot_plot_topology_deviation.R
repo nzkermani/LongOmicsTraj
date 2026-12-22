@@ -132,7 +132,7 @@ lot_plot_topology_deviation <- function(
         "Positive deviations indicate OTS enrichment within a cluster; ",
         "negative deviations indicate depletion relative to the full ", "clustered feature set."
       ),
-      x = "Cluster proportion u2212 overall proportion", y = "Ordinal Trajectory State",
+      x = "Cluster proportion \u2212 overall proportion", y = "Ordinal Trajectory State",
       linetype = NULL, shape = NULL
     ) +
     ggplot2::theme_bw(base_size = 11) +

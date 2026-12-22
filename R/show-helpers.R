@@ -123,7 +123,7 @@
 
   if (
     "ots" %in% methods::slotNames(object) &&
-      nrow(as.data.frame(lot_ots(object))) > 0L
+      nrow(lot_ots(object)) > 0L
   ) {
     ots_data <- as.data.frame(
       lot_ots(object)

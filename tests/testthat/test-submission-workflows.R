@@ -35,6 +35,10 @@ test_that("polynomial, mixed effects and GAM estimators produce visit estimates"
   expect_true(all(is.finite(lot_vmm(polynomial)$estimated_value)))
   expect_error(lot_from_masigpro(polynomial, "transcriptomics", visits = visits),
                "VMM exists")
+  testthat::skip_if_not_installed("lme4")
+  testthat::skip_if_not_installed("emmeans")
+  testthat::skip_if_not_installed("BiocParallel")
+  testthat::skip_if_not_installed("mgcv")
   mixed <- lot_from_lmm(object, "transcriptomics",
     formula_fixed = y ~ group * visit + (1 | subject_id), visits = visits,
     BPPARAM = BiocParallel::SerialParam(), verbose = FALSE)

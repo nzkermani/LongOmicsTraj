@@ -1,6 +1,10 @@
 ---
 title: "Spatial omics with LongOmicsTraj: a practical guide"
-output: rmarkdown::html_vignette
+author: "Nazanin Zounemat-Kermani"
+package: LongOmicsTraj
+output:
+  BiocStyle::html_document:
+    toc: true
 vignette: >
   %\VignetteIndexEntry{Spatial omics with LongOmicsTraj: a practical guide}
   %\VignetteEngine{knitr::rmarkdown}
@@ -157,8 +161,9 @@ data.frame(agreement = sapply(agree, `[[`, "agreement"),
 
 Without centring, donor H2's offset breaks agreement. Median centring removes
 the offset but also removes the real, shared fall into white matter. Relative
-centring removes only what is specific to one donor. With 19 permutations the
-smallest possible p-value is 0.05; use 999 for a paper.
+centring removes only what is specific to one donor. With 9 permutations the
+smallest possible p-value is 0.1, so these p-values only
+show the mechanics; use 999 for a paper.
 
 ## Step 4: label every gene's depth pattern
 
