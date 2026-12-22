@@ -38,21 +38,21 @@ plot_cluster_spaghetti <- function(
   stage <- .spaghetti_relationships(object, assay_name)
   rel_df <- stage$rel_df
   # Expression matrix and metadata
-  stage <- .spaghetti_expression_matrix_and_metadata(assay_name, visits_vector, experiments)
+  stage <- .spag_assay_and_meta(assay_name, visits_vector, experiments)
   raw_mat <- stage$raw_mat
   meta_df <- stage$meta_df
   groups <- stage$groups
   # Build feature-level trajectory matrix
-  stage <- .spaghetti_build_feature_level_trajectory_matrix(visits_vector, rel_df, raw_mat, meta_df, groups)
+  stage <- .spag_feature_matrix(visits_vector, rel_df, raw_mat, meta_df, groups)
   traj_scaled <- stage$traj_scaled
   # Convert trajectories to long format
-  stage <- .spaghetti_convert_trajectories_to_long_format(visits_vector, rel_df, traj_scaled)
+  stage <- .spag_to_long(visits_vector, rel_df, traj_scaled)
   gene_long <- stage$gene_long
   # Add feature-level topology labels
   stage <- .join_feature_ots(object, gene_long)
   gene_long <- stage$gene_long
   # Cluster-centre trajectories
-  stage <- .spaghetti_cluster_centre_trajectories(object, assay_name, visits_vector)
+  stage <- .spag_centres(object, assay_name, visits_vector)
   vmm_df <- stage$vmm_df
   # Cluster metrics
   stage <- .spaghetti_cluster_metrics(object)

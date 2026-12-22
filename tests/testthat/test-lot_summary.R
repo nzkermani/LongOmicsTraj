@@ -159,3 +159,30 @@ test_that("printed lot_summary contains key sections", {
     "Analysis status"
   )
 })
+
+test_that("print helpers return the text of each section", {
+  x <- list(
+    n_assays = 1L, n_features = 2L, n_samples = 3L, n_subjects = 1L,
+    assay_summary = data.frame(assay = character(0), features = integer(0),
+                               samples = integer(0)),
+    visits = c("v1", "v2"), groups = character(0),
+    result_status = list(vmm = TRUE, ots = FALSE), estimators = character(0)
+  )
+  expect_identical(LongOmicsTraj:::.ps_assays(x), c("\nAssays\n", "  None\n"))
+  expect_identical(
+    LongOmicsTraj:::.ps_dataset_overview(x)[2], "  Assays      : 1\n"
+  )
+  expect_identical(
+    LongOmicsTraj:::.ps_study_design(x),
+    c("\nStudy design\n", "  Visits      : v1 \u2192 v2\n",
+      "  Groups      : not available\n")
+  )
+  expect_identical(
+    LongOmicsTraj:::.ps_analysis_status(x),
+    c("\nAnalysis status\n", "  vmm          : \u2713\n",
+      "  ots          : \u2013\n")
+  )
+  expect_identical(
+    LongOmicsTraj:::.ps_estimators(x), c("\nEstimators\n", "  None available\n")
+  )
+})

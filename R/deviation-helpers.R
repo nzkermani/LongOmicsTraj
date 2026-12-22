@@ -55,7 +55,7 @@
 }
 
 # Extract OTS distributions
-.deviation_extract_ots_distributions <- function(object) {
+.dev_ots_distributions <- function(object) {
   ots_distribution <- as.data.frame(
     lot_results(object)$flexmix_ots_distribution
   )
@@ -87,7 +87,7 @@
 }
 
 # Select groups and clusters
-.deviation_select_groups_and_clusters <- function(clusters = NULL, group = NULL, ots_distribution) {
+.dev_select_groups <- function(clusters = NULL, group = NULL, ots_distribution) {
   available_groups <- unique(
     as.character(
       ots_distribution$group
@@ -138,7 +138,7 @@
 }
 
 # Calculate background frequencies
-.deviation_calculate_background_frequencies <- function(plot_data) {
+.dev_background_freq <- function(plot_data) {
   overall_distribution <- plot_data |>
     dplyr::group_by(
       topology_label
@@ -158,7 +158,7 @@
 }
 
 # Complete cluster state combinations
-.deviation_complete_cluster_state_combinations <- function(min_abs_deviation = 0, plot_data, overall_distribution) {
+.dev_complete_states <- function(min_abs_deviation = 0, plot_data, overall_distribution) {
   all_clusters <- unique(
     plot_data$cluster
   )
@@ -219,7 +219,7 @@
 }
 
 # Select displayed deviations
-.deviation_select_displayed_deviations <- function(top_n = NULL, plot_data) {
+.dev_select_shown <- function(top_n = NULL, plot_data) {
   if (!is.null(top_n)) {
     plot_data <- plot_data |>
       dplyr::group_by(
@@ -243,7 +243,7 @@
 }
 
 # Annotate cluster sizes
-.deviation_annotate_cluster_sizes <- function(group = NULL, ots_distribution, plot_data) {
+.dev_cluster_sizes <- function(group = NULL, ots_distribution, plot_data) {
   cluster_sizes <- ots_distribution |>
     dplyr::filter(
       as.character(group) == .env$group
@@ -278,7 +278,7 @@
 }
 
 # Order topology labels
-.deviation_order_topology_labels <- function(sort_topologies = TRUE, plot_data) {
+.dev_order_labels <- function(sort_topologies = TRUE, plot_data) {
   if (isTRUE(sort_topologies)) {
     plot_data <- plot_data |>
       dplyr::group_by(

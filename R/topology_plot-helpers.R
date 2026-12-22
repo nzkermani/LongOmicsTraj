@@ -1,6 +1,6 @@
 # Internal steps for this workflow.
 # Normalise options
-.topology_plot_normalise_options <- function(
+.tp_options <- function(
   object, value_type = c("scaled", "raw"), max_feature_lines = 50L, purity_threshold = 0.9,
   sort_by = c("cluster", "purity", "size", "dominant_topology")
 ) {
@@ -56,7 +56,7 @@
 }
 
 # Check required clustering results
-.topology_plot_check_required_clustering_results <- function(object) {
+.tp_check_results <- function(object) {
   required_results <- c(
     "flexmix_gene_assignments",
     "flexmix_cluster_trajectories",
@@ -85,7 +85,7 @@
 }
 
 # Extract plotting tables
-.topology_plot_extract_plotting_tables <- function(object) {
+.tp_plot_tables <- function(object) {
   assignments <- as.data.frame(
     lot_results(object)$flexmix_gene_assignments
   )
@@ -112,7 +112,7 @@
 }
 
 # Select the study group
-.topology_plot_select_the_study_group <- function(group = NULL, assignments, cluster_trajectories, ots_distribution, purity_data) {
+.tp_select_group <- function(group = NULL, assignments, cluster_trajectories, ots_distribution, purity_data) {
   available_groups <- unique(
     as.character(purity_data$group)
   )
@@ -205,7 +205,7 @@
 }
 
 # Subset cluster tables
-.topology_plot_subset_cluster_tables <- function(assignments, cluster_trajectories, ots_distribution, purity_data, available_clusters) {
+.tp_subset_tables <- function(assignments, cluster_trajectories, ots_distribution, purity_data, available_clusters) {
   purity_data <- purity_data |>
     dplyr::filter(
       as.character(.data$cluster) %in%
@@ -281,7 +281,7 @@
 }
 
 # Create cluster labels
-.topology_plot_create_cluster_labels <- function(purity_data) {
+.tp_cluster_labels <- function(purity_data) {
   cluster_order <- as.character(
     purity_data$cluster
   )
@@ -309,7 +309,7 @@
 }
 
 # Join trajectory annotations
-.topology_plot_join_trajectory_annotations <- function(
+.tp_join_annotations <- function(
   assignments, cluster_trajectories, ots_distribution, feature_trajectories,
   purity_lookup
 ) {
@@ -365,7 +365,7 @@
 }
 
 # Prepare plotting scales
-.topology_plot_prepare_plotting_scales <- function(
+.tp_plot_scales <- function(
   value_type = c("scaled", "raw"), cluster_trajectories, ots_distribution,
   feature_trajectories, cluster_label_levels
 ) {
@@ -414,7 +414,7 @@
 }
 
 # Draw feature trajectories
-.topology_plot_draw_feature_trajectories <- function(
+.tp_draw_features <- function(
   show_features = TRUE, max_feature_lines = 50L, seed = 1L, feature_trajectories,
   feature_y
 ) {
@@ -476,7 +476,7 @@
 }
 
 # Draw cluster centres
-.topology_plot_draw_cluster_centres <- function(value_type = c("scaled", "raw"), cluster_trajectories, trajectory_y, trajectory_plot) {
+.tp_draw_centres <- function(value_type = c("scaled", "raw"), cluster_trajectories, trajectory_y, trajectory_plot) {
   trajectory_plot <- trajectory_plot +
     ggplot2::geom_line(
       data = cluster_trajectories,
@@ -532,7 +532,7 @@
 }
 
 # Draw OTS composition
-.topology_plot_draw_ots_composition <- function(purity_threshold = 0.9, ots_distribution) {
+.tp_draw_composition <- function(purity_threshold = 0.9, ots_distribution) {
   composition_plot <- ggplot2::ggplot(
     ots_distribution,
     ggplot2::aes(

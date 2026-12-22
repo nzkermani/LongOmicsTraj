@@ -26,7 +26,7 @@
 }
 
 # Validate assignment schema
-.consensus_validate_assignment_schema <- function(x) {
+.cons_check_schema <- function(x) {
   df <- as.data.frame(
     x
   )
@@ -58,7 +58,7 @@
 }
 
 # Select complete assignments
-.consensus_select_complete_assignments <- function(df) {
+.cons_complete_rows <- function(df) {
   df <- df[
     !is.na(df$object_id) &
       !is.na(df$estimator) &
@@ -77,7 +77,7 @@
 }
 
 # Construct consensus matrix
-.consensus_construct_consensus_matrix <- function(df) {
+.cons_matrix <- function(df) {
   df_collapsed <- df |>
     dplyr::group_by(
       .data$object_id,
@@ -110,7 +110,7 @@
 }
 
 # Evaluate each feature with an independently testable consensus rule.
-.consensus_evaluate_feature_agreement <- function(min_agreement, mode, topology_matrix) {
+.cons_feature_agreement <- function(min_agreement, mode, topology_matrix) {
   consensus_result <- lapply(seq_len(nrow(topology_matrix)), function(row_index) {
     .consensus_feature(unlist(topology_matrix[row_index, , drop = FALSE],
       use.names = FALSE

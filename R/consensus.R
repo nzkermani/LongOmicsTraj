@@ -68,17 +68,17 @@ methods::setMethod(
     mode <- stage$mode
     min_agreement <- stage$min_agreement
     # Validate assignment schema
-    stage <- .consensus_validate_assignment_schema(x)
+    stage <- .cons_check_schema(x)
     df <- stage$df
     # Select complete assignments
-    stage <- .consensus_select_complete_assignments(df)
+    stage <- .cons_complete_rows(df)
     df <- stage$df
     # Construct consensus matrix
-    stage <- .consensus_construct_consensus_matrix(df)
+    stage <- .cons_matrix(df)
     wide <- stage$wide
     topology_matrix <- stage$topology_matrix
     # Evaluate feature agreement
-    stage <- .consensus_evaluate_feature_agreement(min_agreement, mode, topology_matrix)
+    stage <- .cons_feature_agreement(min_agreement, mode, topology_matrix)
     consensus_result <- stage$consensus_result
     result <- data.frame(object_id = as.character(wide$object_id), consensus_topology = vapply(
       consensus_result,

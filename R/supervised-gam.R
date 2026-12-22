@@ -125,7 +125,7 @@ setMethod(
     # Normalise options
     .gam_normalise_options(object, assay, overwrite)
     # Extract assay and sample metadata
-    stage <- .gam_extract_assay_and_sample_metadata(object, assay, visit_col, visits)
+    stage <- .gam_assay_and_meta(object, assay, visit_col, visits)
     mat <- stage$mat
     meta <- stage$meta
     feature_ids <- stage$feature_ids

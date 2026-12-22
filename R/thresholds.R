@@ -107,11 +107,11 @@ methods::setMethod(
     visits <- stage$visits
     old_thresholds <- stage$old_thresholds
     # Delta-driven threshold calculation
-    stage <- .threshold_delta_driven_threshold_calculation(object)
+    stage <- .thr_delta_driven(object)
     diff_mat <- stage$diff_mat
     abs_diff_mat <- stage$abs_diff_mat
     # Threshold statistics
-    stage <- .threshold_threshold_statistics(method, delta_min, k, prob, diff_mat, abs_diff_mat)
+    stage <- .thr_statistics(method, delta_min, k, prob, diff_mat, abs_diff_mat)
     tau_g <- stage$tau_g
     q_g <- stage$q_g
     delta_min_0 <- stage$delta_min_0
@@ -122,10 +122,10 @@ methods::setMethod(
     q_adjusted <- stage$q_adjusted
     delta_g <- stage$delta_g
     # Build threshold results
-    stage <- .threshold_build_threshold_results(assay, method, delta_min, k, prob, diff_mat, tau_g, q_g, delta_min_0, tau_baseline, q_baseline, tau_adjusted, q_adjusted, delta_g)
+    stage <- .thr_build_results(assay, method, delta_min, k, prob, diff_mat, tau_g, q_g, delta_min_0, tau_baseline, q_baseline, tau_adjusted, q_adjusted, delta_g)
     new_thresholds <- stage$new_thresholds
     # Assign threshold results
-    stage <- .threshold_assign_threshold_results(object, assay, overwrite, old_thresholds, new_thresholds)
+    stage <- .thr_assign_results(object, assay, overwrite, old_thresholds, new_thresholds)
     object <- stage$object
     lot_settings(object)[[paste0("threshold_", assay)]] <- list(
       method = method, delta_min = delta_min,

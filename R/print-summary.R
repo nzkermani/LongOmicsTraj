@@ -10,18 +10,11 @@ print.lot_summary <- function(
   x,
   ...
 ) {
-  # Normalise options
-  .print_summary_normalise_options()
-  # Dataset overview
-  .print_summary_dataset_overview(x)
-  # Assays
-  .print_summary_assays(x)
-  # Study design
-  .print_summary_study_design(x)
-  # Analysis status
-  .print_summary_analysis_status(x)
-  # Estimators
-  .print_summary_estimators(x)
+  cat(
+    .ps_header(), .ps_dataset_overview(x), .ps_assays(x),
+    .ps_study_design(x), .ps_analysis_status(x), .ps_estimators(x),
+    sep = ""
+  )
   cat("\nOrdinal Trajectory States\n")
   cat(sprintf("  Unique trajectory classes : %d\n", x$n_ots_classes))
   if (nrow(x$top_ots) > 0L) {

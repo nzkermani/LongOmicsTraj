@@ -7,7 +7,7 @@
 }
 
 # Validate the input object
-.trajectory_validate_the_input_object <- function(object, features) {
+.traj_check_object <- function(object, features) {
   if (!methods::is(object, "LongOmicsTraj")) {
     stop(
       "`object` must be a LongOmicsTraj object.",
@@ -33,7 +33,7 @@
 }
 
 # Extract the requested experiment
-.trajectory_extract_the_requested_experiment <- function(object, assay = "transcriptomics", assay_data = NULL) {
+.traj_get_experiment <- function(object, assay = "transcriptomics", assay_data = NULL) {
   mae <- lot_mae(object)
 
   experiment_names <- names(
@@ -141,7 +141,7 @@
 }
 
 # Validate requested features
-.trajectory_validate_requested_features <- function(features, expression_matrix) {
+.traj_check_features <- function(features, expression_matrix) {
   missing_features <- setdiff(
     features,
     rownames(expression_matrix)
@@ -170,7 +170,7 @@
 }
 
 # Convert expression data to long format
-.trajectory_convert_expression_data_to_long_format <- function(features, expression_matrix, metadata) {
+.traj_to_long <- function(features, expression_matrix, metadata) {
   expression_long <- as.data.frame(
     expression_matrix[
       features, ,
@@ -212,7 +212,7 @@
 }
 
 # Filter clinical groups
-.trajectory_filter_clinical_groups <- function(groups = NULL, expression_long) {
+.traj_filter_groups <- function(groups = NULL, expression_long) {
   available_groups <- unique(
     as.character(expression_long$group)
   )
@@ -268,7 +268,7 @@
 }
 
 # Calculate group summaries
-.trajectory_calculate_group_summaries <- function(summary = c("mean_se", "mean_ci", "mean"), expression_long) {
+.traj_group_summaries <- function(summary = c("mean_se", "mean_ci", "mean"), expression_long) {
   summary_data <- expression_long |>
     dplyr::group_by(
       .data$feature,
@@ -316,7 +316,7 @@
 }
 
 # Add OTS labels to facets when one group is selected
-.trajectory_add_ots_labels_to_facets_when_one_group_is_selected <- function(object, features, groups = NULL, estimator = NULL) {
+.traj_label_facets <- function(object, features, groups = NULL, estimator = NULL) {
   feature_labels <- stats::setNames(
     features,
     features

@@ -84,26 +84,26 @@ lot_plot_topology_deviation <- function(
   stage <- .deviation_normalise_options(object, min_abs_deviation, top_n)
   top_n <- stage$top_n
   # Extract OTS distributions
-  stage <- .deviation_extract_ots_distributions(object)
+  stage <- .dev_ots_distributions(object)
   ots_distribution <- stage$ots_distribution
   # Select groups and clusters
-  stage <- .deviation_select_groups_and_clusters(clusters, group, ots_distribution)
+  stage <- .dev_select_groups(clusters, group, ots_distribution)
   group <- stage$group
   plot_data <- stage$plot_data
   # Calculate background frequencies
-  stage <- .deviation_calculate_background_frequencies(plot_data)
+  stage <- .dev_background_freq(plot_data)
   overall_distribution <- stage$overall_distribution
   # Complete cluster state combinations
-  stage <- .deviation_complete_cluster_state_combinations(min_abs_deviation, plot_data, overall_distribution)
+  stage <- .dev_complete_states(min_abs_deviation, plot_data, overall_distribution)
   plot_data <- stage$plot_data
   # Select displayed deviations
-  stage <- .deviation_select_displayed_deviations(top_n, plot_data)
+  stage <- .dev_select_shown(top_n, plot_data)
   plot_data <- stage$plot_data
   # Annotate cluster sizes
-  stage <- .deviation_annotate_cluster_sizes(group, ots_distribution, plot_data)
+  stage <- .dev_cluster_sizes(group, ots_distribution, plot_data)
   plot_data <- stage$plot_data
   # Order topology labels
-  stage <- .deviation_order_topology_labels(sort_topologies, plot_data)
+  stage <- .dev_order_labels(sort_topologies, plot_data)
   plot_data <- stage$plot_data
   ggplot2::ggplot(plot_data, ggplot2::aes(y = topology_plot_label)) +
     ggplot2::geom_vline(

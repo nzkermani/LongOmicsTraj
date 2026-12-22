@@ -32,19 +32,19 @@ lot_plot_ots_distribution <- function(
   palette = "Set3"
 ) {
   # Normalise options
-  stage <- .distribution_normalise_options(object, type, palette)
+  stage <- .dist_options(object, type, palette)
   type <- stage$type
   # Validate OTS schema
-  stage <- .distribution_validate_ots_schema(object)
+  stage <- .dist_check_schema(object)
   ots_data <- stage$ots_data
   # Filter estimator assignments
-  stage <- .distribution_filter_estimator_assignments(estimator, ots_data)
+  stage <- .dist_filter_estimator(estimator, ots_data)
   ots_data <- stage$ots_data
   # Select complete assignments
-  stage <- .distribution_select_complete_assignments(ots_data)
+  stage <- .dist_complete_rows(ots_data)
   ots_data <- stage$ots_data
   # Summarise state frequencies
-  stage <- .distribution_summarise_state_frequencies(type, ots_data)
+  stage <- .dist_state_freq(type, ots_data)
   plot_data <- stage$plot_data
   y_scale <- stage$y_scale
   y_label <- stage$y_label

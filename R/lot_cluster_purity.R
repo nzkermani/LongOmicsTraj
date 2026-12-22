@@ -56,18 +56,18 @@ lot_cluster_purity <- function(
   stage <- .purity_normalise_options(assignments, purity_threshold)
   assignments <- stage$assignments
   # Remove incomplete assignments
-  stage <- .purity_remove_incomplete_assignments(assignments)
+  stage <- .pur_complete_rows(assignments)
   assignments_complete <- stage$assignments_complete
   # Ensure one topology label per feature, cluster and group
-  .purity_ensure_one_topology_label_per_feature_cluster_and_group(assignments_complete)
+  .pur_one_label_per_feature(assignments_complete)
   # Count topology classes
   stage <- .purity_count_topology_classes(assignments_complete)
   topology_counts <- stage$topology_counts
   # Calculate purity and entropy for each cluster-group combination
-  stage <- .purity_calculate_purity_and_entropy_for_each_cluster_group_combination(purity_threshold, topology_counts)
+  stage <- .pur_entropy_by_group(purity_threshold, topology_counts)
   cluster_group_purity <- stage$cluster_group_purity
   # Calculate overall summary statistics
-  stage <- .purity_calculate_overall_summary_statistics(cluster_group_purity)
+  stage <- .pur_overall_summary(cluster_group_purity)
   overall <- stage$overall
   out <- list(cluster_group_purity = cluster_group_purity, overall = overall, purity_threshold = purity_threshold)
   class(out) <- "lot_cluster_purity"

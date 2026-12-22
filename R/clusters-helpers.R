@@ -52,7 +52,7 @@
 }
 
 # Extract molecular data and metadata
-.clusters_extract_molecular_data_and_metadata <- function(assay, group_col, visit_col, visits, assay_data, experiments) {
+.cl_assay_and_meta <- function(assay, group_col, visit_col, visits, assay_data, experiments) {
   se <- experiments[[assay]]
   available_matrices <- SummarizedExperiment::assayNames(se)
   if (length(available_matrices) == 0L) {
@@ -104,7 +104,7 @@
 }
 
 # Prepare feature identifiers
-.clusters_prepare_feature_identifiers <- function(standardise_ids, mat) {
+.cl_feature_ids <- function(standardise_ids, mat) {
   original_feature_ids <- rownames(mat)
   if (is.null(original_feature_ids) || anyNA(original_feature_ids) || any(!nzchar(original_feature_ids))) {
     stop("The assay matrix must have valid feature row names.", call. = FALSE)
@@ -132,7 +132,7 @@
 }
 
 # Construct the complete group-by-visit design
-.clusters_construct_the_complete_group_by_visit_design <- function(group_col, visit_col, visits, verbose, metadata, groups) {
+.cl_group_visit_design <- function(group_col, visit_col, visits, verbose, metadata, groups) {
   design_grid <- expand.grid(
     group = groups, visit = visits, KEEP.OUT.ATTRS = FALSE,
     stringsAsFactors = FALSE
@@ -157,7 +157,7 @@
 }
 
 # Build the feature trajectory matrix
-.clusters_build_the_feature_trajectory_matrix <- function(group_col, visit_col, mat, metadata, feature_ids, design_grid) {
+.cl_traj_matrix <- function(group_col, visit_col, mat, metadata, feature_ids, design_grid) {
   trajectory_columns <- lapply(seq_len(nrow(design_grid)), function(i) {
     current_group <- design_grid$group[[i]]
     current_visit <- design_grid$visit[[i]]
@@ -172,7 +172,7 @@
 }
 
 # Remove incomplete or invariant features
-.clusters_remove_incomplete_or_invariant_features <- function(k, verbose, traj_mat) {
+.cl_drop_invariant <- function(k, verbose, traj_mat) {
   finite_counts <- rowSums(is.finite(traj_mat))
   feature_sd <- matrixStats::rowSds(traj_mat, na.rm = TRUE)
   keep <- finite_counts == ncol(traj_mat) & is.finite(feature_sd) & feature_sd > 0
@@ -196,7 +196,7 @@
 }
 
 # Scale feature trajectories
-.clusters_scale_feature_trajectories <- function(scale_features, traj_mat) {
+.cl_scale_trajectories <- function(scale_features, traj_mat) {
   if (isTRUE(scale_features)) {
     traj_for_clustering <- t(base::scale(t(traj_mat), center = TRUE, scale = TRUE))
   } else {
@@ -209,7 +209,7 @@
 }
 
 # Cluster molecular features
-.clusters_cluster_molecular_features <- function(k, estimator, seed, traj_for_clustering) {
+.cl_cluster_features <- function(k, estimator, seed, traj_for_clustering) {
   if (estimator == "kmeans") {
     fit <- withr::with_seed(seed, stats::kmeans(
       x = traj_for_clustering, centers = k,
@@ -233,7 +233,7 @@
 }
 
 # Calculate scaled and raw cluster centres
-.clusters_calculate_scaled_and_raw_cluster_centres <- function(traj_mat, traj_for_clustering, cluster_assignments, cluster_levels, cluster_ids) {
+.cl_cluster_centres <- function(traj_mat, traj_for_clustering, cluster_assignments, cluster_levels, cluster_ids) {
   scaled_centers <- do.call(rbind, lapply(cluster_levels, function(cluster_number) {
     members <- traj_for_clustering[cluster_assignments == cluster_number, , drop = FALSE]
     colMeans(members, na.rm = TRUE)
@@ -250,7 +250,7 @@
 }
 
 # Store cluster-centre trajectories as VMM
-.clusters_store_cluster_centre_trajectories_as_vmm <- function(
+.cl_store_centre_vmm <- function(
   object, assay, visits, estimator, scale_features, design_grid, scaled_centers,
   raw_centers
 ) {
@@ -277,7 +277,7 @@
 }
 
 # Store feature-to-cluster relationships
-.clusters_store_feature_to_cluster_relationships <- function(object, assay, estimator, cluster_assignments) {
+.cl_store_relationships <- function(object, assay, estimator, cluster_assignments) {
   cluster_map <- data.frame(
     child_id = names(cluster_assignments), parent_id = paste0(
       "cluster_",
@@ -311,7 +311,7 @@
 }
 
 # Preserve and summarise existing feature-level OTS
-.clusters_preserve_and_summarise_existing_feature_level_ots <- function(object, standardise_ids, require_gene_ots, verbose, cluster_map) {
+.cl_keep_feature_ots <- function(object, standardise_ids, require_gene_ots, verbose, cluster_map) {
   gene_ots_available <- nrow(lot_ots(object)) > 0L
   if (isTRUE(require_gene_ots) && !gene_ots_available) {
     stop("Feature-level OTS results are required. ", "Run the feature-level trajectory pipeline before clustering.",
@@ -359,7 +359,7 @@
 }
 
 # Store cluster memberships and sizes
-.clusters_store_cluster_memberships_and_sizes <- function(object, cluster_assignments, cluster_map) {
+.cl_store_memberships <- function(object, cluster_assignments, cluster_map) {
   cluster_table <- table(cluster_assignments)
   cluster_sizes <- data.frame(
     cluster_id = paste0("cluster_", names(cluster_table)),
@@ -371,7 +371,7 @@
 }
 
 # Store raw and scaled cluster profiles
-.clusters_store_raw_and_scaled_cluster_profiles <- function(object, visits, estimator, design_grid, scaled_centers, raw_centers) {
+.cl_store_profiles <- function(object, visits, estimator, design_grid, scaled_centers, raw_centers) {
   scaled_profiles <- data.frame(
     cluster_id = rep(rownames(scaled_centers), each = ncol(scaled_centers)),
     group = rep(design_grid$group, times = nrow(scaled_centers)), visit = factor(rep(design_grid$visit,
@@ -394,7 +394,7 @@
 }
 
 # Store clustering diagnostics
-.clusters_store_clustering_diagnostics <- function(object, k, estimator, scale_features, seed, traj_for_clustering, fit, cluster_assignments) {
+.cl_store_diagnostics <- function(object, k, estimator, scale_features, seed, traj_for_clustering, fit, cluster_assignments) {
   total_withinss <- NA_real_
   average_silhouette <- NA_real_
   if (estimator == "kmeans") {
@@ -418,7 +418,7 @@
 }
 
 # Store the retained trajectory matrix
-.clusters_store_the_retained_trajectory_matrix <- function(object, visits, design_grid, traj_mat, traj_for_clustering, cluster_assignments) {
+.cl_store_traj_matrix <- function(object, visits, design_grid, traj_mat, traj_for_clustering, cluster_assignments) {
   trajectory_matrix_long <- data.frame(
     feature_id = rep(rownames(traj_mat), each = ncol(traj_mat)),
     group = rep(design_grid$group, times = nrow(traj_mat)), visit = factor(rep(design_grid$visit,

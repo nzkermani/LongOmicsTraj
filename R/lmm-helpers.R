@@ -33,7 +33,7 @@
 }
 
 # Validate assay and existing results
-.lmm_validate_assay_and_existing_results <- function(object, assay, overwrite = FALSE) {
+.lmm_check_inputs <- function(object, assay, overwrite = FALSE) {
   if (!assay %in%
     names(MultiAssayExperiment::experiments(lot_mae(object)))) {
     stop(
@@ -53,7 +53,7 @@
 }
 
 # Extract assay and metadata
-.lmm_extract_assay_and_metadata <- function(object, assay) {
+.lmm_assay_and_meta <- function(object, assay) {
   se <- MultiAssayExperiment::experiments(lot_mae(object))[[assay]]
 
   assay_names <- SummarizedExperiment::assayNames(se)
@@ -134,7 +134,7 @@
 }
 
 # Restrict to requested visits and align samples
-.lmm_restrict_to_requested_visits_and_align_samples <- function(visit_col = "visit", visits, mat, meta) {
+.lmm_align_visits <- function(visit_col = "visit", visits, mat, meta) {
   meta <- meta[
     meta[[visit_col]] %in% visits, ,
     drop = FALSE

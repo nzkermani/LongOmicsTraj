@@ -191,7 +191,7 @@
 }
 
 # Apply minimum proportion and top-N filters
-.arms_apply_minimum_proportion_and_top_n_filters <- function(top_n = NULL, min_proportion = 0, plot_data) {
+.arms_filter_top_n <- function(top_n = NULL, min_proportion = 0, plot_data) {
   plot_data <- plot_data |>
     dplyr::filter(
       !is.na(.data$cluster_id),
@@ -230,7 +230,7 @@
 }
 
 # Create panel identifiers and arm positions
-.arms_create_panel_identifiers_and_arm_positions <- function(plot_data) {
+.arms_panel_positions <- function(plot_data) {
   plot_data <- plot_data |>
     dplyr::mutate(
       panel_id = paste(

@@ -16,7 +16,7 @@
 }
 
 # Summarise dimensions across assays
-.show_summarise_dimensions_across_assays <- function(experiments) {
+.show_assay_dims <- function(experiments) {
   feature_counts <- vapply(
     experiments,
     nrow,
@@ -54,7 +54,7 @@
 }
 
 # Extract metadata from the first assay
-.show_extract_metadata_from_the_first_assay <- function(experiments) {
+.show_first_assay_meta <- function(experiments) {
   metadata <- NULL
 
   if (length(experiments) > 0L) {
@@ -118,7 +118,7 @@
 }
 
 # Identify available estimators
-.show_identify_available_estimators <- function(object) {
+.show_estimators <- function(object) {
   estimator_values <- character(0)
 
   if (
@@ -145,7 +145,7 @@
 }
 
 # Check which result slots contain data
-.show_check_which_result_slots_contain_data <- function(object) {
+.show_filled_slots <- function(object) {
   result_slots <- c(
     trajectories = "vmm",
     deltas = "deltas",

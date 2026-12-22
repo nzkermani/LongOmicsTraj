@@ -140,7 +140,7 @@
 }
 
 # Expression matrix and metadata
-.single_expression_matrix_and_metadata <- function(assay_name, visits_vector, experiments) {
+.sg_assay_and_meta <- function(assay_name, visits_vector, experiments) {
   se <- experiments[[assay_name]]
 
   raw_matrix <- SummarizedExperiment::assay(
@@ -219,7 +219,7 @@
 }
 
 # Build the trajectory matrix
-.single_build_the_trajectory_matrix <- function(cluster_id, visits_vector, genes_in_cluster, raw_matrix, metadata, groups) {
+.sg_traj_matrix <- function(cluster_id, visits_vector, genes_in_cluster, raw_matrix, metadata, groups) {
   traj_list <- lapply(
     groups,
     function(current_group) {
@@ -314,7 +314,7 @@
 }
 
 # Convert trajectories to long format
-.single_convert_trajectories_to_long_format <- function(cluster_id, visits_vector, trajectory_scaled) {
+.sg_to_long <- function(cluster_id, visits_vector, trajectory_scaled) {
   gene_long <- as.data.frame(
     trajectory_scaled
   ) |>
@@ -349,7 +349,7 @@
 }
 
 # Cluster-centre trajectory
-.single_cluster_centre_trajectory <- function(object, cluster_id, assay_name, visits_vector) {
+.sg_centre_trajectory <- function(object, cluster_id, assay_name, visits_vector) {
   vmm_data <- as.data.frame(
     lot_vmm(object)
   )

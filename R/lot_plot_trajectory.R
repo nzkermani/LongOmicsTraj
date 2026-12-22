@@ -54,30 +54,30 @@ lot_plot_trajectory <- function(
   summary <- stage$summary
   facet_scales <- stage$facet_scales
   # Validate the input object
-  stage <- .trajectory_validate_the_input_object(object, features)
+  stage <- .traj_check_object(object, features)
   features <- stage$features
   # Extract the requested experiment
-  stage <- .trajectory_extract_the_requested_experiment(object, assay, assay_data)
+  stage <- .traj_get_experiment(object, assay, assay_data)
   expression_matrix <- stage$expression_matrix
   metadata <- stage$metadata
   # Validate metadata
   stage <- .trajectory_validate_metadata(expression_matrix, metadata)
   metadata <- stage$metadata
   # Validate requested features
-  stage <- .trajectory_validate_requested_features(features, expression_matrix)
+  stage <- .traj_check_features(features, expression_matrix)
   features <- stage$features
   # Convert expression data to long format
-  stage <- .trajectory_convert_expression_data_to_long_format(features, expression_matrix, metadata)
+  stage <- .traj_to_long(features, expression_matrix, metadata)
   expression_long <- stage$expression_long
   # Filter clinical groups
-  stage <- .trajectory_filter_clinical_groups(groups, expression_long)
+  stage <- .traj_filter_groups(groups, expression_long)
   groups <- stage$groups
   expression_long <- stage$expression_long
   # Calculate group summaries
-  stage <- .trajectory_calculate_group_summaries(summary, expression_long)
+  stage <- .traj_group_summaries(summary, expression_long)
   summary_data <- stage$summary_data
   # Add OTS labels to facets when one group is selected
-  stage <- .trajectory_add_ots_labels_to_facets_when_one_group_is_selected(object, features, groups, estimator)
+  stage <- .traj_label_facets(object, features, groups, estimator)
   feature_labels <- stage$feature_labels
   p <- ggplot2::ggplot()
   if (isTRUE(show_subjects)) {

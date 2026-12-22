@@ -189,20 +189,20 @@ lot_plot_cluster_topology <- function(
   seed = 1L
 ) {
   # Normalise options
-  stage <- .topology_plot_normalise_options(object, value_type, max_feature_lines, purity_threshold, sort_by)
+  stage <- .tp_options(object, value_type, max_feature_lines, purity_threshold, sort_by)
   value_type <- stage$value_type
   sort_by <- stage$sort_by
   # Check required clustering results
-  .topology_plot_check_required_clustering_results(object)
+  .tp_check_results(object)
   # Extract plotting tables
-  stage <- .topology_plot_extract_plotting_tables(object)
+  stage <- .tp_plot_tables(object)
   assignments <- stage$assignments
   cluster_trajectories <- stage$cluster_trajectories
   ots_distribution <- stage$ots_distribution
   purity_data <- stage$purity_data
   feature_trajectories <- stage$feature_trajectories
   # Select the study group
-  stage <- .topology_plot_select_the_study_group(group, assignments, cluster_trajectories, ots_distribution, purity_data)
+  stage <- .tp_select_group(group, assignments, cluster_trajectories, ots_distribution, purity_data)
   group <- stage$group
   purity_data <- stage$purity_data
   assignments <- stage$assignments
@@ -212,7 +212,7 @@ lot_plot_cluster_topology <- function(
   stage <- .topology_plot_select_clusters(clusters, purity_data)
   available_clusters <- stage$available_clusters
   # Subset cluster tables
-  stage <- .topology_plot_subset_cluster_tables(assignments, cluster_trajectories, ots_distribution, purity_data, available_clusters)
+  stage <- .tp_subset_tables(assignments, cluster_trajectories, ots_distribution, purity_data, available_clusters)
   purity_data <- stage$purity_data
   assignments <- stage$assignments
   cluster_trajectories <- stage$cluster_trajectories
@@ -221,29 +221,29 @@ lot_plot_cluster_topology <- function(
   stage <- .topology_plot_order_clusters(sort_by, purity_data)
   purity_data <- stage$purity_data
   # Create cluster labels
-  stage <- .topology_plot_create_cluster_labels(purity_data)
+  stage <- .tp_cluster_labels(purity_data)
   purity_lookup <- stage$purity_lookup
   cluster_label_levels <- stage$cluster_label_levels
   # Join trajectory annotations
-  stage <- .topology_plot_join_trajectory_annotations(assignments, cluster_trajectories, ots_distribution, feature_trajectories, purity_lookup)
+  stage <- .tp_join_annotations(assignments, cluster_trajectories, ots_distribution, feature_trajectories, purity_lookup)
   cluster_trajectories <- stage$cluster_trajectories
   ots_distribution <- stage$ots_distribution
   feature_trajectories <- stage$feature_trajectories
   # Prepare plotting scales
-  stage <- .topology_plot_prepare_plotting_scales(value_type, cluster_trajectories, ots_distribution, feature_trajectories, cluster_label_levels)
+  stage <- .tp_plot_scales(value_type, cluster_trajectories, ots_distribution, feature_trajectories, cluster_label_levels)
   cluster_trajectories <- stage$cluster_trajectories
   ots_distribution <- stage$ots_distribution
   feature_trajectories <- stage$feature_trajectories
   trajectory_y <- stage$trajectory_y
   feature_y <- stage$feature_y
   # Draw feature trajectories
-  stage <- .topology_plot_draw_feature_trajectories(show_features, max_feature_lines, seed, feature_trajectories, feature_y)
+  stage <- .tp_draw_features(show_features, max_feature_lines, seed, feature_trajectories, feature_y)
   trajectory_plot <- stage$trajectory_plot
   # Draw cluster centres
-  stage <- .topology_plot_draw_cluster_centres(value_type, cluster_trajectories, trajectory_y, trajectory_plot)
+  stage <- .tp_draw_centres(value_type, cluster_trajectories, trajectory_y, trajectory_plot)
   trajectory_plot <- stage$trajectory_plot
   # Draw OTS composition
-  stage <- .topology_plot_draw_ots_composition(purity_threshold, ots_distribution)
+  stage <- .tp_draw_composition(purity_threshold, ots_distribution)
   composition_plot <- stage$composition_plot
   combined_plot <- trajectory_plot + composition_plot + patchwork::plot_layout(widths = c(
     1,

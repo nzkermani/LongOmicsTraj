@@ -62,24 +62,24 @@ lot_plot_cluster_selection <- function(
   # Normalise options
   .selection_normalise_options(object)
   # Prepare comparison data and metrics
-  stage <- .selection_prepare_comparison_data_and_metrics(object, metrics)
+  stage <- .sel_comparison_data(object, metrics)
   comparison <- stage$comparison
   metrics <- stage$metrics
   # Validate selection thresholds
-  stage <- .selection_validate_selection_thresholds(purity_threshold, required_passing_fraction, min_cluster_size, show_selected)
+  stage <- .sel_check_thresholds(purity_threshold, required_passing_fraction, min_cluster_size, show_selected)
   min_cluster_size <- stage$min_cluster_size
   # Build plotting data
   stage <- .selection_build_plotting_data(metrics, comparison)
   metric_labels <- stage$metric_labels
   plot_data <- stage$plot_data
   # Build threshold annotations
-  stage <- .selection_build_threshold_annotations(metrics, purity_threshold, required_passing_fraction, min_cluster_size, metric_labels, plot_data)
+  stage <- .sel_threshold_labels(metrics, purity_threshold, required_passing_fraction, min_cluster_size, metric_labels, plot_data)
   threshold_data <- stage$threshold_data
   # Find selected resolution
-  stage <- .selection_find_selected_resolution(object)
+  stage <- .sel_selected_k(object)
   selected_k <- stage$selected_k
   # Draw comparison panels
-  stage <- .selection_draw_comparison_panels(comparison, plot_data)
+  stage <- .sel_draw_panels(comparison, plot_data)
   p <- stage$p
   if (nrow(threshold_data) > 0L) {
     p <- p + ggplot2::geom_hline(

@@ -7,7 +7,7 @@
 }
 
 # Validate dependencies and object
-.flexmix_validate_dependencies_and_object <- function(
+.fm_check_inputs <- function(
   object, assay, group, visits, k, scale_features, purity_threshold, required_passing_fraction,
   min_cluster_size, nrep, seed, store_fits, overwrite, verbose
 ) {
@@ -73,7 +73,7 @@
 }
 
 # Protect existing FlexMix results
-.flexmix_protect_existing_flexmix_results <- function(object, overwrite) {
+.fm_protect_results <- function(object, overwrite) {
   flexmix_result_names <- c(
     "flexmix_model_comparison", "flexmix_selected_k", "flexmix_selection_reason",
     "flexmix_gene_assignments", "flexmix_cluster_trajectories", "flexmix_ots_distribution",
@@ -95,7 +95,7 @@
 }
 
 # Extract experiment, assay matrix and metadata
-.flexmix_extract_experiment_assay_matrix_and_metadata <- function(object, assay, assay_data, group_col, visit_col, sample_col) {
+.fm_assay_and_meta <- function(object, assay, assay_data, group_col, visit_col, sample_col) {
   experiments <- MultiAssayExperiment::experiments(lot_mae(object))
   experiment_names <- names(experiments)
   if (!assay %in% experiment_names) {
@@ -145,7 +145,7 @@
 }
 
 # Select the requested clinical group and visits
-.flexmix_select_the_requested_clinical_group_and_visits <- function(group, visits, group_col, visit_col, metadata) {
+.fm_select_group_visits <- function(group, visits, group_col, visit_col, metadata) {
   group_values <- as.character(metadata[[group_col]])
   visit_values <- as.character(metadata[[visit_col]])
   keep_samples <- group_values == group & visit_values %in% visits
@@ -171,7 +171,7 @@
 }
 
 # Construct one longitudinal trajectory per feature
-.flexmix_construct_one_longitudinal_trajectory_per_feature <- function(
+.fm_feature_trajectories <- function(
   object, assay, group, visits, visit_col, sample_col, trajectory_source, trajectory_estimator,
   expression_matrix, metadata_group, visit_time
 ) {
@@ -263,7 +263,7 @@
 }
 
 # Remove incomplete and invariant feature trajectories
-.flexmix_remove_incomplete_and_invariant_feature_trajectories <- function(visits, k, min_cluster_size, trajectory_data) {
+.fm_drop_invariant <- function(visits, k, min_cluster_size, trajectory_data) {
   valid_features <- dplyr::pull(dplyr::filter(
     dplyr::summarise(dplyr::group_by(
       trajectory_data,
@@ -294,7 +294,7 @@
 }
 
 # Standardise feature trajectories
-.flexmix_standardise_feature_trajectories <- function(scale_features, trajectory_data) {
+.fm_standardise <- function(scale_features, trajectory_data) {
   if (isTRUE(scale_features)) {
     trajectory_data <- dplyr::ungroup(dplyr::mutate(dplyr::group_by(
       trajectory_data,
@@ -317,7 +317,7 @@
 }
 
 # Join existing feature-level OTS labels
-.flexmix_join_existing_feature_level_ots_labels <- function(object, group, trajectory_estimator, verbose, trajectory_data) {
+.fm_join_ots <- function(object, group, trajectory_estimator, verbose, trajectory_data) {
   ots_data <- as.data.frame(lot_ots(object))
   if (nrow(ots_data) == 0L) {
     stop("Feature-level OTS results are required to calculate topology purity.", call. = FALSE)
@@ -457,7 +457,7 @@
 }
 
 # Build model-comparison table
-.flexmix_build_model_comparison_table <- function(
+.fm_comparison_table <- function(
   k, trajectory_source, trajectory_estimator, required_passing_fraction, min_cluster_size,
   fitted_results
 ) {
@@ -498,7 +498,7 @@
 }
 
 # Select the cluster resolution
-.flexmix_select_the_cluster_resolution <- function(k, fitted_results, model_comparison) {
+.fm_select_k <- function(k, fitted_results, model_comparison) {
   acceptable_models <- dplyr::arrange(
     dplyr::filter(model_comparison, .data$acceptable),
     .data$k
@@ -520,7 +520,7 @@
 }
 
 # Store selected and comparison results
-.flexmix_store_selected_and_comparison_results <- function(
+.fm_store_results <- function(
   object, store_fits, trajectory_data, fitted_results, model_comparison, selected_k,
   selection_reason, selected_result
 ) {

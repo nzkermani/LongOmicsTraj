@@ -41,7 +41,7 @@ lot_summary <- function(
   assay_summary <- stage$assay_summary
   unique_samples <- stage$unique_samples
   # Extract study metadata
-  stage <- .summary_extract_study_metadata(experiments)
+  stage <- .sum_study_metadata(experiments)
   subjects <- stage$subjects
   visits <- stage$visits
   groups <- stage$groups
@@ -51,7 +51,7 @@ lot_summary <- function(
   ots_distribution <- stage$ots_distribution
   top_ots <- stage$top_ots
   # Check which analysis results are available
-  stage <- .summary_check_which_analysis_results_are_available(object)
+  stage <- .sum_available_results(object)
   result_status <- stage$result_status
   out <- list(
     assay_summary = assay_summary, n_assays = length(experiments), n_features = sum(assay_summary$features,

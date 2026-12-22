@@ -99,17 +99,17 @@ lot_cluster_topology_score <- function(
   stage <- .score_normalise_options(purity)
   purity_data <- stage$purity_data
   # Validate optional model information
-  stage <- .score_validate_optional_model_information(k, bic, aic, minimum_cluster_size)
+  stage <- .score_check_model_info(k, bic, aic, minimum_cluster_size)
   k <- stage$k
   minimum_cluster_size <- stage$minimum_cluster_size
   # Calculate topology diversity within each group
-  stage <- .score_calculate_topology_diversity_within_each_group(purity, purity_data)
+  stage <- .score_group_diversity(purity, purity_data)
   group_summary <- stage$group_summary
   # Identify repeated dominant topology labels
-  stage <- .score_identify_repeated_dominant_topology_labels(purity_data)
+  stage <- .score_repeated_dominant(purity_data)
   topology_repetition <- stage$topology_repetition
   # Calculate overall metrics
-  stage <- .score_calculate_overall_metrics(purity, k, bic, aic, minimum_cluster_size, purity_data)
+  stage <- .score_overall_metrics(purity, k, bic, aic, minimum_cluster_size, purity_data)
   overall <- stage$overall
   out <- list(
     group_summary = group_summary, topology_repetition = topology_repetition,

@@ -26,7 +26,7 @@
 }
 
 # Extract expression and metadata
-.polynomial_extract_expression_and_metadata <- function(assay, experiments) {
+.poly_assay_and_meta <- function(assay, experiments) {
   se <- experiments[[assay]]
 
   mat <- as.matrix(
@@ -44,7 +44,7 @@
 }
 
 # Validate sample metadata
-.polynomial_validate_sample_metadata <- function(
+.poly_check_metadata <- function(
   group_col = "group", visit_col = "visit", time_col = "time", subject_col = "subject_id",
   mat, meta
 ) {
@@ -94,7 +94,7 @@
 }
 
 # Validate times and polynomial degree
-.polynomial_validate_times_and_polynomial_degree <- function(
+.poly_check_degree <- function(
   group_col = "group", time_col = "time", visits, degree = NULL, verbose = TRUE,
   meta
 ) {
@@ -168,7 +168,7 @@
 }
 
 # Fit multivariate polynomial model
-.polynomial_fit_multivariate_polynomial_model <- function(degree = NULL, mat, time_values, group_values, n_groups) {
+.poly_fit_model <- function(degree = NULL, mat, time_values, group_values, n_groups) {
   model_data <- data.frame(
     Time = time_values,
     Group = group_values
@@ -211,7 +211,7 @@
 }
 
 # Build visit prediction grid
-.polynomial_build_visit_prediction_grid <- function(group_col = "group", visit_col = "visit", time_col = "time", visits, meta) {
+.poly_visit_grid <- function(group_col = "group", visit_col = "visit", time_col = "time", visits, meta) {
   prediction_grid <- expand.grid(
     group = unique(
       as.character(
@@ -283,7 +283,7 @@
 }
 
 # Predict visit estimates
-.polynomial_predict_visit_estimates <- function(degree = NULL, group_values, n_groups, coefficients, prediction_grid) {
+.poly_predict_visits <- function(degree = NULL, group_values, n_groups, coefficients, prediction_grid) {
   prediction_data <- data.frame(
     Time = as.numeric(
       prediction_grid$time_value

@@ -52,16 +52,16 @@ setMethod(
     stage <- .lmm_normalise_options(BPPARAM)
     BPPARAM <- stage$BPPARAM
     # Validate assay and existing results
-    .lmm_validate_assay_and_existing_results(object, assay, overwrite)
+    .lmm_check_inputs(object, assay, overwrite)
     # Extract assay and metadata
-    stage <- .lmm_extract_assay_and_metadata(object, assay)
+    stage <- .lmm_assay_and_meta(object, assay)
     mat <- stage$mat
     meta <- stage$meta
     # Validate metadata
     stage <- .lmm_validate_metadata(subject_col, group_col, visit_col, visits, mat, meta)
     mat <- stage$mat
     # Restrict to requested visits and align samples
-    stage <- .lmm_restrict_to_requested_visits_and_align_samples(visit_col, visits, mat, meta)
+    stage <- .lmm_align_visits(visit_col, visits, mat, meta)
     meta <- stage$meta
     mat <- stage$mat
     feature_ids <- stage$feature_ids

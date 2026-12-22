@@ -70,14 +70,14 @@ test_that("FlexMix uses prepared feature trajectories and records selection", {
 test_that("trajectory filtering and scaling have explicit known results", {
   matrix <- rbind(increasing = c(0, 1, 2), decreasing = c(2, 1, 0),
                   flat = c(1, 1, 1), missing = c(0, NA, 2))
-  retained <- LongOmicsTraj:::.clusters_remove_incomplete_or_invariant_features(
+  retained <- LongOmicsTraj:::.cl_drop_invariant(
     k = 2L, verbose = FALSE, traj_mat = matrix)
   expect_setequal(rownames(retained$traj_mat), c("increasing", "decreasing"))
-  scaled <- LongOmicsTraj:::.clusters_scale_feature_trajectories(
+  scaled <- LongOmicsTraj:::.cl_scale_trajectories(
     scale_features = TRUE, traj_mat = retained$traj_mat)
   expect_equal(unname(scaled$traj_for_clustering[1, ]), c(-1, 0, 1))
   expect_equal(unname(scaled$traj_for_clustering[2, ]), c(1, 0, -1))
-  expect_error(LongOmicsTraj:::.clusters_remove_incomplete_or_invariant_features(
+  expect_error(LongOmicsTraj:::.cl_drop_invariant(
     k = 3L, verbose = FALSE, traj_mat = matrix), "features|clusters")
 })
 

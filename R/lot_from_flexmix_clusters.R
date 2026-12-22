@@ -125,36 +125,36 @@ lot_from_flexmix_clusters <- function(
   trajectory_source <- stage$trajectory_source
   model <- stage$model
   # Validate dependencies and object
-  stage <- .flexmix_validate_dependencies_and_object(object, assay, group, visits, k, scale_features, purity_threshold, required_passing_fraction, min_cluster_size, nrep, seed, store_fits, overwrite, verbose)
+  stage <- .fm_check_inputs(object, assay, group, visits, k, scale_features, purity_threshold, required_passing_fraction, min_cluster_size, nrep, seed, store_fits, overwrite, verbose)
   k <- stage$k
   min_cluster_size <- stage$min_cluster_size
   nrep <- stage$nrep
   seed <- stage$seed
   # Protect existing FlexMix results
-  stage <- .flexmix_protect_existing_flexmix_results(object, overwrite)
+  stage <- .fm_protect_results(object, overwrite)
   object <- stage$object
   # Extract experiment, assay matrix and metadata
-  stage <- .flexmix_extract_experiment_assay_matrix_and_metadata(object, assay, assay_data, group_col, visit_col, sample_col)
+  stage <- .fm_assay_and_meta(object, assay, assay_data, group_col, visit_col, sample_col)
   assay_data <- stage$assay_data
   expression_matrix <- stage$expression_matrix
   metadata <- stage$metadata
   # Select the requested clinical group and visits
-  stage <- .flexmix_select_the_requested_clinical_group_and_visits(group, visits, group_col, visit_col, metadata)
+  stage <- .fm_select_group_visits(group, visits, group_col, visit_col, metadata)
   metadata_group <- stage$metadata_group
   visit_time <- stage$visit_time
   # Construct one longitudinal trajectory per feature
-  stage <- .flexmix_construct_one_longitudinal_trajectory_per_feature(object, assay, group, visits, visit_col, sample_col, trajectory_source, trajectory_estimator, expression_matrix, metadata_group, visit_time)
+  stage <- .fm_feature_trajectories(object, assay, group, visits, visit_col, sample_col, trajectory_source, trajectory_estimator, expression_matrix, metadata_group, visit_time)
   trajectory_estimator <- stage$trajectory_estimator
   trajectory_data <- stage$trajectory_data
   # Remove incomplete and invariant feature trajectories
-  stage <- .flexmix_remove_incomplete_and_invariant_feature_trajectories(visits, k, min_cluster_size, trajectory_data)
+  stage <- .fm_drop_invariant(visits, k, min_cluster_size, trajectory_data)
   trajectory_data <- stage$trajectory_data
   n_features <- stage$n_features
   # Standardise feature trajectories
-  stage <- .flexmix_standardise_feature_trajectories(scale_features, trajectory_data)
+  stage <- .fm_standardise(scale_features, trajectory_data)
   trajectory_data <- stage$trajectory_data
   # Join existing feature-level OTS labels
-  stage <- .flexmix_join_existing_feature_level_ots_labels(object, group, trajectory_estimator, verbose, trajectory_data)
+  stage <- .fm_join_ots(object, group, trajectory_estimator, verbose, trajectory_data)
   trajectory_data <- stage$trajectory_data
   # Fit each candidate using the same prepared trajectories.
   fitted_results <- lapply(k, .flexmix_fit_candidate,
@@ -164,15 +164,15 @@ lot_from_flexmix_clusters <- function(
   )
   names(fitted_results) <- as.character(k)
   # Build model-comparison table
-  stage <- .flexmix_build_model_comparison_table(k, trajectory_source, trajectory_estimator, required_passing_fraction, min_cluster_size, fitted_results)
+  stage <- .fm_comparison_table(k, trajectory_source, trajectory_estimator, required_passing_fraction, min_cluster_size, fitted_results)
   model_comparison <- stage$model_comparison
   # Select the cluster resolution
-  stage <- .flexmix_select_the_cluster_resolution(k, fitted_results, model_comparison)
+  stage <- .fm_select_k(k, fitted_results, model_comparison)
   selected_k <- stage$selected_k
   selection_reason <- stage$selection_reason
   selected_result <- stage$selected_result
   # Store selected and comparison results
-  stage <- .flexmix_store_selected_and_comparison_results(object, store_fits, trajectory_data, fitted_results, model_comparison, selected_k, selection_reason, selected_result)
+  stage <- .fm_store_results(object, store_fits, trajectory_data, fitted_results, model_comparison, selected_k, selection_reason, selected_result)
   object <- stage$object
   lot_history(object) <- c(lot_history(object), list(list(
     step = "lot_from_flexmix_clusters",

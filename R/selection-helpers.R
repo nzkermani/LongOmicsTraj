@@ -22,7 +22,7 @@
 }
 
 # Prepare comparison data and metrics
-.selection_prepare_comparison_data_and_metrics <- function(object, metrics = c("BIC", "weighted_purity", "passing_fraction", "minimum_cluster_size")) {
+.sel_comparison_data <- function(object, metrics = c("BIC", "weighted_purity", "passing_fraction", "minimum_cluster_size")) {
   comparison <- as.data.frame(
     lot_results(object)$flexmix_model_comparison
   )
@@ -97,7 +97,7 @@
 }
 
 # Validate selection thresholds
-.selection_validate_selection_thresholds <- function(
+.sel_check_thresholds <- function(
   purity_threshold = 0.9, required_passing_fraction = 0.8, min_cluster_size = 5L,
   show_selected = TRUE
 ) {
@@ -206,7 +206,7 @@
 }
 
 # Build threshold annotations
-.selection_build_threshold_annotations <- function(
+.sel_threshold_labels <- function(
   metrics = c("BIC", "weighted_purity", "passing_fraction", "minimum_cluster_size"),
   purity_threshold = 0.9, required_passing_fraction = 0.8, min_cluster_size = 5L,
   metric_labels, plot_data
@@ -279,7 +279,7 @@
 }
 
 # Find selected resolution
-.selection_find_selected_resolution <- function(object) {
+.sel_selected_k <- function(object) {
   selected_k <- NULL
 
   if (
@@ -301,7 +301,7 @@
 }
 
 # Draw comparison panels
-.selection_draw_comparison_panels <- function(comparison, plot_data) {
+.sel_draw_panels <- function(comparison, plot_data) {
   p <- ggplot2::ggplot(
     plot_data,
     ggplot2::aes(

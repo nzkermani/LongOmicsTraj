@@ -39,7 +39,7 @@
 }
 
 # Delta-driven threshold calculation
-.threshold_delta_driven_threshold_calculation <- function(object) {
+.thr_delta_driven <- function(object) {
   deltas <- lot_deltas(object)
 
   if (nrow(deltas) == 0L) {
@@ -74,7 +74,7 @@
 }
 
 # Threshold statistics
-.threshold_threshold_statistics <- function(
+.thr_statistics <- function(
   method = c("fixed", "global_mad", "gene_mad", "hybrid", "quantile"), delta_min = NULL,
   k = 0.25, prob = 0.75, diff_mat, abs_diff_mat
 ) {
@@ -176,7 +176,7 @@
 }
 
 # Build threshold results
-.threshold_build_threshold_results <- function(
+.thr_build_results <- function(
   assay, method = c("fixed", "global_mad", "gene_mad", "hybrid", "quantile"),
   delta_min = NULL, k = 0.25, prob = 0.75, diff_mat, tau_g, q_g, delta_min_0, tau_baseline,
   q_baseline, tau_adjusted, q_adjusted, delta_g
@@ -216,7 +216,7 @@
 }
 
 # Assign threshold results
-.threshold_assign_threshold_results <- function(object, assay, overwrite = FALSE, old_thresholds, new_thresholds) {
+.thr_assign_results <- function(object, assay, overwrite = FALSE, old_thresholds, new_thresholds) {
   if (
     nrow(old_thresholds) > 0L &&
       isTRUE(overwrite)

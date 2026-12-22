@@ -78,59 +78,59 @@ methods::setMethod(
     seed <- stage$seed
     experiments <- stage$experiments
     # Extract molecular data and metadata
-    stage <- .clusters_extract_molecular_data_and_metadata(assay, group_col, visit_col, visits, assay_data, experiments)
+    stage <- .cl_assay_and_meta(assay, group_col, visit_col, visits, assay_data, experiments)
     assay_data <- stage$assay_data
     mat <- stage$mat
     metadata <- stage$metadata
     groups <- stage$groups
     # Prepare feature identifiers
-    stage <- .clusters_prepare_feature_identifiers(standardise_ids, mat)
+    stage <- .cl_feature_ids(standardise_ids, mat)
     feature_ids <- stage$feature_ids
     mat <- stage$mat
     # Construct the complete group-by-visit design
-    stage <- .clusters_construct_the_complete_group_by_visit_design(group_col, visit_col, visits, verbose, metadata, groups)
+    stage <- .cl_group_visit_design(group_col, visit_col, visits, verbose, metadata, groups)
     design_grid <- stage$design_grid
     missing_profiles <- stage$missing_profiles
     # Build the feature trajectory matrix
-    stage <- .clusters_build_the_feature_trajectory_matrix(group_col, visit_col, mat, metadata, feature_ids, design_grid)
+    stage <- .cl_traj_matrix(group_col, visit_col, mat, metadata, feature_ids, design_grid)
     traj_mat <- stage$traj_mat
     # Remove incomplete or invariant features
-    stage <- .clusters_remove_incomplete_or_invariant_features(k, verbose, traj_mat)
+    stage <- .cl_drop_invariant(k, verbose, traj_mat)
     traj_mat <- stage$traj_mat
     # Scale feature trajectories
-    stage <- .clusters_scale_feature_trajectories(scale_features, traj_mat)
+    stage <- .cl_scale_trajectories(scale_features, traj_mat)
     traj_for_clustering <- stage$traj_for_clustering
     # Cluster molecular features
-    stage <- .clusters_cluster_molecular_features(k, estimator, seed, traj_for_clustering)
+    stage <- .cl_cluster_features(k, estimator, seed, traj_for_clustering)
     fit <- stage$fit
     cluster_assignments <- stage$cluster_assignments
     cluster_levels <- stage$cluster_levels
     cluster_ids <- stage$cluster_ids
     # Calculate scaled and raw cluster centres
-    stage <- .clusters_calculate_scaled_and_raw_cluster_centres(traj_mat, traj_for_clustering, cluster_assignments, cluster_levels, cluster_ids)
+    stage <- .cl_cluster_centres(traj_mat, traj_for_clustering, cluster_assignments, cluster_levels, cluster_ids)
     scaled_centers <- stage$scaled_centers
     raw_centers <- stage$raw_centers
     # Store cluster-centre trajectories as VMM
-    stage <- .clusters_store_cluster_centre_trajectories_as_vmm(object, assay, visits, estimator, scale_features, design_grid, scaled_centers, raw_centers)
+    stage <- .cl_store_centre_vmm(object, assay, visits, estimator, scale_features, design_grid, scaled_centers, raw_centers)
     object <- stage$object
     # Store feature-to-cluster relationships
-    stage <- .clusters_store_feature_to_cluster_relationships(object, assay, estimator, cluster_assignments)
+    stage <- .cl_store_relationships(object, assay, estimator, cluster_assignments)
     cluster_map <- stage$cluster_map
     object <- stage$object
     # Preserve and summarise existing feature-level OTS
-    stage <- .clusters_preserve_and_summarise_existing_feature_level_ots(object, standardise_ids, require_gene_ots, verbose, cluster_map)
+    stage <- .cl_keep_feature_ots(object, standardise_ids, require_gene_ots, verbose, cluster_map)
     object <- stage$object
     # Store cluster memberships and sizes
-    stage <- .clusters_store_cluster_memberships_and_sizes(object, cluster_assignments, cluster_map)
+    stage <- .cl_store_memberships(object, cluster_assignments, cluster_map)
     object <- stage$object
     # Store raw and scaled cluster profiles
-    stage <- .clusters_store_raw_and_scaled_cluster_profiles(object, visits, estimator, design_grid, scaled_centers, raw_centers)
+    stage <- .cl_store_profiles(object, visits, estimator, design_grid, scaled_centers, raw_centers)
     object <- stage$object
     # Store clustering diagnostics
-    stage <- .clusters_store_clustering_diagnostics(object, k, estimator, scale_features, seed, traj_for_clustering, fit, cluster_assignments)
+    stage <- .cl_store_diagnostics(object, k, estimator, scale_features, seed, traj_for_clustering, fit, cluster_assignments)
     object <- stage$object
     # Store the retained trajectory matrix
-    stage <- .clusters_store_the_retained_trajectory_matrix(object, visits, design_grid, traj_mat, traj_for_clustering, cluster_assignments)
+    stage <- .cl_store_traj_matrix(object, visits, design_grid, traj_mat, traj_for_clustering, cluster_assignments)
     object <- stage$object
     lot_history(object) <- c(lot_history(object), list(list(
       step = "lot_from_clusters", assay = assay,

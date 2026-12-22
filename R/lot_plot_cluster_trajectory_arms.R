@@ -99,10 +99,10 @@ lot_plot_cluster_trajectory_arms <- function(
   stage <- .arms_filter_groups(groups, plot_data)
   plot_data <- stage$plot_data
   # Apply minimum proportion and top-N filters
-  stage <- .arms_apply_minimum_proportion_and_top_n_filters(top_n, min_proportion, plot_data)
+  stage <- .arms_filter_top_n(top_n, min_proportion, plot_data)
   plot_data <- stage$plot_data
   # Create panel identifiers and arm positions
-  stage <- .arms_create_panel_identifiers_and_arm_positions(plot_data)
+  stage <- .arms_panel_positions(plot_data)
   plot_data <- stage$plot_data
   # Build labels
   stage <- .arms_build_labels(show_counts, show_percent, plot_data)

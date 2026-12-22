@@ -73,7 +73,7 @@
 }
 
 # Validate optional model information
-.score_validate_optional_model_information <- function(k = NULL, bic = NA_real_, aic = NA_real_, minimum_cluster_size = NA_integer_) {
+.score_check_model_info <- function(k = NULL, bic = NA_real_, aic = NA_real_, minimum_cluster_size = NA_integer_) {
   if (!is.null(k)) {
     if (
       length(k) != 1L ||
@@ -167,7 +167,7 @@
 }
 
 # Calculate topology diversity within each group
-.score_calculate_topology_diversity_within_each_group <- function(purity, purity_data) {
+.score_group_diversity <- function(purity, purity_data) {
   group_summary <- purity_data |>
     dplyr::group_by(
       group
@@ -218,7 +218,7 @@
 }
 
 # Identify repeated dominant topology labels
-.score_identify_repeated_dominant_topology_labels <- function(purity_data) {
+.score_repeated_dominant <- function(purity_data) {
   topology_repetition <- purity_data |>
     dplyr::count(
       group,
@@ -238,7 +238,7 @@
 }
 
 # Calculate overall metrics
-.score_calculate_overall_metrics <- function(
+.score_overall_metrics <- function(
   purity, k = NULL, bic = NA_real_, aic = NA_real_, minimum_cluster_size = NA_integer_,
   purity_data
 ) {

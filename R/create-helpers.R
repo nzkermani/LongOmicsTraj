@@ -42,7 +42,7 @@
 }
 
 # Prepare the expression matrix
-.create_prepare_the_expression_matrix <- function(expression) {
+.cr_prep_expression <- function(expression) {
   expression <- as.matrix(expression)
 
   if (!is.numeric(expression)) {
@@ -135,7 +135,7 @@
 }
 
 # Prepare and validate metadata
-.create_prepare_and_validate_metadata <- function(
+.cr_prep_metadata <- function(
   metadata, sample_col = "sample_id", subject_col = "subject_id", visit_col = "visit",
   group_col = "group"
 ) {
@@ -214,7 +214,7 @@
 }
 
 # Compare expression and metadata sample IDs
-.create_compare_expression_and_metadata_sample_ids <- function(expression, metadata, sample_col = "sample_id") {
+.cr_match_sample_ids <- function(expression, metadata, sample_col = "sample_id") {
   expression_samples <- colnames(expression)
   metadata_samples <- metadata[[sample_col]]
 
@@ -388,7 +388,7 @@
 }
 
 # Create feature metadata
-.create_create_feature_metadata <- function(expression, feature_type = "feature") {
+.cr_feature_metadata <- function(expression, feature_type = "feature") {
   feature_data <- S4Vectors::DataFrame(
     object_id = rownames(expression),
     object_type = rep(
@@ -401,7 +401,7 @@
 }
 
 # Create the SummarizedExperiment
-.create_create_the_summarizedexperiment <- function(
+.cr_make_se <- function(
   expression, metadata, assay = "transcriptomics", sample_col = "sample_id",
   feature_data
 ) {
@@ -420,7 +420,7 @@
 }
 
 # Create the MultiAssayExperiment
-.create_create_the_multiassayexperiment <- function(assay = "transcriptomics", se) {
+.cr_make_mae <- function(assay = "transcriptomics", se) {
   mae <- MultiAssayExperiment::MultiAssayExperiment(
     experiments =
       MultiAssayExperiment::ExperimentList(

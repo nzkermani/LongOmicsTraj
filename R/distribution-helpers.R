@@ -1,6 +1,6 @@
 # Internal steps for this workflow.
 # Normalise options
-.distribution_normalise_options <- function(object, type = c("proportion", "count"), palette = "Set3") {
+.dist_options <- function(object, type = c("proportion", "count"), palette = "Set3") {
   type <- match.arg(
     type
   )
@@ -27,7 +27,7 @@
 }
 
 # Validate OTS schema
-.distribution_validate_ots_schema <- function(object) {
+.dist_check_schema <- function(object) {
   ots_data <- as.data.frame(
     lot_ots(object)
   )
@@ -65,7 +65,7 @@
 }
 
 # Filter estimator assignments
-.distribution_filter_estimator_assignments <- function(estimator = NULL, ots_data) {
+.dist_filter_estimator <- function(estimator = NULL, ots_data) {
   if (!is.null(estimator)) {
     if (!"estimator" %in% colnames(ots_data)) {
       stop(
@@ -110,7 +110,7 @@
 }
 
 # Select complete assignments
-.distribution_select_complete_assignments <- function(ots_data) {
+.dist_complete_rows <- function(ots_data) {
   ots_data <- ots_data[
     !is.na(ots_data$group) &
       !is.na(ots_data$topology_label), ,
@@ -127,7 +127,7 @@
 }
 
 # Summarise state frequencies
-.distribution_summarise_state_frequencies <- function(type = c("proportion", "count"), ots_data) {
+.dist_state_freq <- function(type = c("proportion", "count"), ots_data) {
   plot_data <- ots_data |>
     dplyr::count(
       .data$group,

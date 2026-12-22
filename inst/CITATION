@@ -1,0 +1,26 @@
+bibentry(
+  bibtype = "Article",
+  title = "Topology-Based Query Framework for Longitudinal Omics Trajectories",
+  author = c(
+    person("N.", "Zounemat-Kermani"),
+    person("M.", "Richardson"),
+    person("A.", "Faiz"),
+    person("S.", "Wang"),
+    person("K.", "Sun"),
+    person("D.", "Vuckovic"),
+    person("M.", "van den Berge"),
+    person("A. H.", "Maitland-van der Zee"),
+    person("I.", "Sayers"),
+    person("S.-E.", "Dahlen"),
+    person("C. E.", "Brightling"),
+    person("S.", "Siddiqui"),
+    person("K. F.", "Chung"),
+    person("M. C.", "Nawijn"),
+    person("M.", "Chadeau-Hyam"),
+    person("I. M.", "Adcock")
+  ),
+  journal = "bioRxiv",
+  year = "2026",
+  doi = "10.64898/2026.08.18.745427",
+  url = "https://www.biorxiv.org/content/10.64898/2026.08.18.745427v1"
+)

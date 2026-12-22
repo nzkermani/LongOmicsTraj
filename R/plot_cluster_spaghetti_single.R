@@ -39,21 +39,21 @@ plot_cluster_spaghetti_single <- function(
   stage <- .single_relationships(object, cluster_id, assay_name)
   genes_in_cluster <- stage$genes_in_cluster
   # Expression matrix and metadata
-  stage <- .single_expression_matrix_and_metadata(assay_name, visits_vector, experiments)
+  stage <- .sg_assay_and_meta(assay_name, visits_vector, experiments)
   raw_matrix <- stage$raw_matrix
   metadata <- stage$metadata
   groups <- stage$groups
   # Build the trajectory matrix
-  stage <- .single_build_the_trajectory_matrix(cluster_id, visits_vector, genes_in_cluster, raw_matrix, metadata, groups)
+  stage <- .sg_traj_matrix(cluster_id, visits_vector, genes_in_cluster, raw_matrix, metadata, groups)
   trajectory_scaled <- stage$trajectory_scaled
   # Convert trajectories to long format
-  stage <- .single_convert_trajectories_to_long_format(cluster_id, visits_vector, trajectory_scaled)
+  stage <- .sg_to_long(cluster_id, visits_vector, trajectory_scaled)
   gene_long <- stage$gene_long
   # Add topology labels
   stage <- .join_feature_ots(object, gene_long)
   gene_long <- stage$gene_long
   # Cluster-centre trajectory
-  stage <- .single_cluster_centre_trajectory(object, cluster_id, assay_name, visits_vector)
+  stage <- .sg_centre_trajectory(object, cluster_id, assay_name, visits_vector)
   vmm_data <- stage$vmm_data
   # Build topology labels
   stage <- .single_build_topology_labels(gene_long)

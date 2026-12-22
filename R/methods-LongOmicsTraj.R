@@ -30,21 +30,21 @@ methods::setMethod(
     experiments <- stage$experiments
     assay_names <- stage$assay_names
     # Summarise dimensions across assays
-    stage <- .show_summarise_dimensions_across_assays(experiments)
+    stage <- .show_assay_dims(experiments)
     feature_counts <- stage$feature_counts
     sample_counts <- stage$sample_counts
     total_features <- stage$total_features
     total_samples <- stage$total_samples
     # Extract metadata from the first assay
-    stage <- .show_extract_metadata_from_the_first_assay(experiments)
+    stage <- .show_first_assay_meta(experiments)
     subject_values <- stage$subject_values
     visit_values <- stage$visit_values
     group_values <- stage$group_values
     # Identify available estimators
-    stage <- .show_identify_available_estimators(object)
+    stage <- .show_estimators(object)
     estimator_values <- stage$estimator_values
     # Check which result slots contain data
-    stage <- .show_check_which_result_slots_contain_data(object)
+    stage <- .show_filled_slots(object)
     result_slots <- stage$result_slots
     status_symbol <- stage$status_symbol
     cat("\nLongOmicsTraj object\n")

@@ -118,7 +118,7 @@
 }
 
 # Expression matrix and metadata
-.spaghetti_expression_matrix_and_metadata <- function(assay_name, visits_vector, experiments) {
+.spag_assay_and_meta <- function(assay_name, visits_vector, experiments) {
   se <- experiments[[assay_name]]
 
   raw_mat <- SummarizedExperiment::assay(
@@ -197,7 +197,7 @@
 }
 
 # Build feature-level trajectory matrix
-.spaghetti_build_feature_level_trajectory_matrix <- function(visits_vector, rel_df, raw_mat, meta_df, groups) {
+.spag_feature_matrix <- function(visits_vector, rel_df, raw_mat, meta_df, groups) {
   traj_list <- lapply(
     groups,
     function(current_group) {
@@ -294,7 +294,7 @@
 }
 
 # Convert trajectories to long format
-.spaghetti_convert_trajectories_to_long_format <- function(visits_vector, rel_df, traj_scaled) {
+.spag_to_long <- function(visits_vector, rel_df, traj_scaled) {
   gene_long <- as.data.frame(
     traj_scaled
   ) |>
@@ -365,7 +365,7 @@
 }
 
 # Cluster-centre trajectories
-.spaghetti_cluster_centre_trajectories <- function(object, assay_name, visits_vector) {
+.spag_centres <- function(object, assay_name, visits_vector) {
   vmm_df <- as.data.frame(
     lot_vmm(object)
   )

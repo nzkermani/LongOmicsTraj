@@ -19,7 +19,7 @@
 }
 
 # Extract assay and sample metadata
-.gam_extract_assay_and_sample_metadata <- function(object, assay, visit_col = "visit", visits) {
+.gam_assay_and_meta <- function(object, assay, visit_col = "visit", visits) {
   se <- MultiAssayExperiment::experiments(lot_mae(object))[[assay]]
   mat <- SummarizedExperiment::assay(se)
   meta <- as.data.frame(SummarizedExperiment::colData(se))

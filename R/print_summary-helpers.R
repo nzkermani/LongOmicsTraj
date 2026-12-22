@@ -1,154 +1,70 @@
-# Internal steps for this workflow.
-# Normalise options
-.print_summary_normalise_options <- function() {
-  cat("\n")
-  cat("LongOmicsTraj summary\n")
-  cat(
-    strrep("\u2500", 60),
-    "\n",
-    sep = ""
-  )
-  invisible(NULL)
+# Internal steps for print.lot_summary().
+# Each helper returns the text of one section as a character vector, and
+# print.lot_summary() writes all sections at once.
+
+# Header
+.ps_header <- function() {
+  c("\n", "LongOmicsTraj summary\n", paste0(strrep("\u2500", 60), "\n"))
 }
 
 # Dataset overview
-.print_summary_dataset_overview <- function(x) {
-  cat("\nDataset\n")
-
-  cat(
-    sprintf(
-      "  Assays      : %d\n",
-      x$n_assays
-    )
+.ps_dataset_overview <- function(x) {
+  c(
+    "\nDataset\n",
+    sprintf("  Assays      : %d\n", x$n_assays),
+    sprintf("  Features    : %d\n", x$n_features),
+    sprintf("  Samples     : %d\n", x$n_samples),
+    sprintf("  Subjects    : %d\n", x$n_subjects)
   )
-
-  cat(
-    sprintf(
-      "  Features    : %d\n",
-      x$n_features
-    )
-  )
-
-  cat(
-    sprintf(
-      "  Samples     : %d\n",
-      x$n_samples
-    )
-  )
-
-  cat(
-    sprintf(
-      "  Subjects    : %d\n",
-      x$n_subjects
-    )
-  )
-  invisible(NULL)
 }
 
 # Assays
-.print_summary_assays <- function(x) {
-  cat("\nAssays\n")
-
-  if (nrow(x$assay_summary) == 0L) {
-    cat("  None\n")
-  } else {
-    for (i in seq_len(nrow(x$assay_summary))) {
-      cat(
-        sprintf(
-          "  %-18s %5d features \u00d7 %4d samples\n",
-          x$assay_summary$assay[[i]],
-          x$assay_summary$features[[i]],
-          x$assay_summary$samples[[i]]
-        )
-      )
-    }
+.ps_assays <- function(x) {
+  assays <- x$assay_summary
+  if (nrow(assays) == 0L) {
+    return(c("\nAssays\n", "  None\n"))
   }
-  invisible(NULL)
+  rows <- vapply(seq_len(nrow(assays)), function(i) {
+    sprintf(
+      "  %-18s %5d features \u00d7 %4d samples\n",
+      assays$assay[[i]], assays$features[[i]], assays$samples[[i]]
+    )
+  }, character(1))
+  c("\nAssays\n", rows)
 }
 
 # Study design
-.print_summary_study_design <- function(x) {
-  cat("\nStudy design\n")
-
-  if (length(x$visits) > 0L) {
-    cat(
-      sprintf(
-        "  Visits      : %s\n",
-        paste(
-          x$visits,
-          collapse = " \u2192 "
-        )
-      )
+.ps_study_design <- function(x) {
+  visits <- if (length(x$visits) > 0L) {
+    sprintf("  Visits      : %s\n", paste(x$visits, collapse = " \u2192 "))
+  } else {
+    "  Visits      : not available\n"
+  }
+  groups <- if (length(x$groups) > 0L) {
+    c(
+      sprintf("  Groups      : %d\n", length(x$groups)),
+      sprintf("                 %s\n", paste(x$groups, collapse = ", "))
     )
   } else {
-    cat("  Visits      : not available\n")
+    "  Groups      : not available\n"
   }
-
-  if (length(x$groups) > 0L) {
-    cat(
-      sprintf(
-        "  Groups      : %d\n",
-        length(x$groups)
-      )
-    )
-
-    cat(
-      sprintf(
-        "                 %s\n",
-        paste(
-          x$groups,
-          collapse = ", "
-        )
-      )
-    )
-  } else {
-    cat("  Groups      : not available\n")
-  }
-  invisible(NULL)
+  c("\nStudy design\n", visits, groups)
 }
 
 # Analysis status
-.print_summary_analysis_status <- function(x) {
-  cat("\nAnalysis status\n")
-
-  status_symbol <- function(value) {
-    if (isTRUE(value)) {
-      "\u2713"
-    } else {
-      "\u2013"
-    }
-  }
-
-  for (nm in names(x$result_status)) {
-    cat(
-      sprintf(
-        "  %-12s : %s\n",
-        nm,
-        status_symbol(
-          x$result_status[[nm]]
-        )
-      )
-    )
-  }
-  invisible(NULL)
+.ps_analysis_status <- function(x) {
+  rows <- vapply(names(x$result_status), function(nm) {
+    symbol <- if (isTRUE(x$result_status[[nm]])) "\u2713" else "\u2013"
+    sprintf("  %-12s : %s\n", nm, symbol)
+  }, character(1), USE.NAMES = FALSE)
+  c("\nAnalysis status\n", rows)
 }
 
 # Estimators
-.print_summary_estimators <- function(x) {
-  cat("\nEstimators\n")
-
+.ps_estimators <- function(x) {
   if (length(x$estimators) > 0L) {
-    cat(
-      sprintf(
-        "  %s\n",
-        paste(
-          x$estimators,
-          collapse = ", "
-        )
-      )
-    )
+    c("\nEstimators\n", sprintf("  %s\n", paste(x$estimators, collapse = ", ")))
   } else {
-    cat("  None available\n")
+    c("\nEstimators\n", "  None available\n")
   }
-  invisible(NULL)
 }

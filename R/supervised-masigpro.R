@@ -118,27 +118,27 @@ methods::setMethod(
     stage <- .polynomial_normalise_options(object, assay, overwrite)
     experiments <- stage$experiments
     # Extract expression and metadata
-    stage <- .polynomial_extract_expression_and_metadata(assay, experiments)
+    stage <- .poly_assay_and_meta(assay, experiments)
     mat <- stage$mat
     meta <- stage$meta
     # Validate sample metadata
-    stage <- .polynomial_validate_sample_metadata(group_col, visit_col, time_col, subject_col, mat, meta)
+    stage <- .poly_check_metadata(group_col, visit_col, time_col, subject_col, mat, meta)
     mat <- stage$mat
     # Validate times and polynomial degree
-    stage <- .polynomial_validate_times_and_polynomial_degree(group_col, time_col, visits, degree, verbose, meta)
+    stage <- .poly_check_degree(group_col, time_col, visits, degree, verbose, meta)
     time_values <- stage$time_values
     group_values <- stage$group_values
     degree <- stage$degree
     n_groups <- stage$n_groups
     # Fit multivariate polynomial model
-    stage <- .polynomial_fit_multivariate_polynomial_model(degree, mat, time_values, group_values, n_groups)
+    stage <- .poly_fit_model(degree, mat, time_values, group_values, n_groups)
     coefficients <- stage$coefficients
     feature_ids <- stage$feature_ids
     # Build visit prediction grid
-    stage <- .polynomial_build_visit_prediction_grid(group_col, visit_col, time_col, visits, meta)
+    stage <- .poly_visit_grid(group_col, visit_col, time_col, visits, meta)
     prediction_grid <- stage$prediction_grid
     # Predict visit estimates
-    stage <- .polynomial_predict_visit_estimates(degree, group_values, n_groups, coefficients, prediction_grid)
+    stage <- .poly_predict_visits(degree, group_values, n_groups, coefficients, prediction_grid)
     predicted_values <- stage$predicted_values
     # Construct the VMM
     stage <- .polynomial_construct_the_vmm(assay, estimator, feature_ids, prediction_grid, predicted_values)

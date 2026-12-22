@@ -1,5 +1,13 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.5
+
+* Internal helper functions renamed so that all internal names are 30
+  characters or fewer. Exported functions are unchanged.
+* The `print.lot_summary()` helpers now return the text of each section, and
+  the print method writes it in one call; the printed output is unchanged.
+* Added `inst/CITATION` for the bioRxiv preprint.
+
 ## LongOmicsTraj 0.99.4
 
 * matrixStats moved from Suggests to Imports, as the threshold,

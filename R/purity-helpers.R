@@ -55,7 +55,7 @@
 }
 
 # Remove incomplete assignments
-.purity_remove_incomplete_assignments <- function(assignments) {
+.pur_complete_rows <- function(assignments) {
   assignments_complete <- assignments |>
     dplyr::filter(
       !is.na(gene_id),
@@ -79,7 +79,7 @@
 }
 
 # Ensure one topology label per feature, cluster and group
-.purity_ensure_one_topology_label_per_feature_cluster_and_group <- function(assignments_complete) {
+.pur_one_label_per_feature <- function(assignments_complete) {
   conflicting_assignments <- assignments_complete |>
     dplyr::distinct(
       gene_id,
@@ -126,7 +126,7 @@
 }
 
 # Calculate purity and entropy for each cluster-group combination
-.purity_calculate_purity_and_entropy_for_each_cluster_group_combination <- function(purity_threshold = 0.9, topology_counts) {
+.pur_entropy_by_group <- function(purity_threshold = 0.9, topology_counts) {
   cluster_group_purity <- topology_counts |>
     dplyr::group_by(
       cluster,
@@ -176,7 +176,7 @@
 }
 
 # Calculate overall summary statistics
-.purity_calculate_overall_summary_statistics <- function(cluster_group_purity) {
+.pur_overall_summary <- function(cluster_group_purity) {
   overall <- cluster_group_purity |>
     dplyr::summarise(
       minimum_purity = min(

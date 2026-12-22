@@ -65,7 +65,7 @@
 }
 
 # Extract study metadata
-.summary_extract_study_metadata <- function(experiments) {
+.sum_study_metadata <- function(experiments) {
   metadata <- NULL
 
   if (length(experiments) > 0L) {
@@ -251,7 +251,7 @@
 }
 
 # Check which analysis results are available
-.summary_check_which_analysis_results_are_available <- function(object) {
+.sum_available_results <- function(object) {
   result_slots <- c(
     trajectories = "vmm",
     deltas = "deltas",
