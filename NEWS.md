@@ -1,5 +1,15 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.5
+
+### New features
+
+* New `lot_joint_agreement()` estimates the probability that all groups share an OTS from joint bootstrap draws that re-estimate the workflow's centring in every draw, so it keeps the dependence between groups that centring creates. It is the preferred estimate of cross-group agreement; `lot_probabilistic_agreement()` treats groups as independent given the estimated centring.
+
+### Bug fixes
+
+* `lot_ots_probabilities(method = "model")` now draws independent random numbers for every feature. Before, one random vector was shared across features, which left each feature's probabilities unchanged in distribution but made draws dependent across features.
+
 ## LongOmicsTraj 0.99.4
 
 ### New features

@@ -21,8 +21,10 @@ A `DataFrame` with one row per feature: `object_id`, `p_shared`,
 \description{
 From the probabilistic OTS of [lot_ots_probabilities()], computes for each
 feature the probability that all groups have the same OTS,
-\eqn{\sum_s \prod_g P_g(s)}, treating groups as independent, and each
-group's most likely OTS.
+\eqn{\sum_s \prod_g P_g(s)}, treating groups as independent given the
+estimated centring and thresholds, and each group's most likely OTS.
+Centring estimated from all groups makes them dependent; for agreement,
+[lot_joint_agreement()] keeps that dependence and is preferred.
 }
 \examples{
 ## See lot_ots_probabilities() for a complete example.

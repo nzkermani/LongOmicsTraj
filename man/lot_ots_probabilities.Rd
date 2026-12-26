@@ -64,10 +64,14 @@ recomputed, and the workflow's centring adjustment is subtracted. In both
 methods centring offsets and thresholds are held fixed, so probabilities
 describe uncertainty in the changes given the workflow's choices.
 
-With three or fewer subjects per group the bootstrap sees only a handful of
+Model draws are independent across features, so each feature's
+probabilities are its own Monte Carlo estimate.
+
+With three subjects per group the bootstrap sees only a handful of
 distinct resamples and tends to be overconfident, whereas the moderated
-model stays slightly conservative; the model is therefore the default. With
-four or more subjects per group both are reasonable choices.
+model stays slightly conservative; the model is therefore the default. In
+simulation the bootstrap was better calibrated with eight subjects per
+group.
 }
 \examples{
 set.seed(1)

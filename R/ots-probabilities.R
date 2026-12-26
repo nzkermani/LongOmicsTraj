@@ -33,10 +33,14 @@
 #' methods centring offsets and thresholds are held fixed, so probabilities
 #' describe uncertainty in the changes given the workflow's choices.
 #'
-#' With three or fewer subjects per group the bootstrap sees only a handful of
+#' Model draws are independent across features, so each feature's
+#' probabilities are its own Monte Carlo estimate.
+#'
+#' With three subjects per group the bootstrap sees only a handful of
 #' distinct resamples and tends to be overconfident, whereas the moderated
-#' model stays slightly conservative; the model is therefore the default. With
-#' four or more subjects per group both are reasonable choices.
+#' model stays slightly conservative; the model is therefore the default. In
+#' simulation the bootstrap was better calibrated with eight subjects per
+#' group.
 #'
 #' @return The object, with `object@results$ots_probabilities`: a `DataFrame`
 #'   with columns `object_id`, `group`, `topology_label` and `probability`
@@ -183,11 +187,11 @@ lot_ots_probabilities <- function(object, assay, visits,
     s0 <- apply(S[, (seq_len(nt) - 1L) * nt + seq_len(nt), drop = FALSE], 2,
                 stats::median, na.rm = TRUE)
     dfp <- n - 1 + prior_df
-    z <- matrix(stats::rnorm(n_draws * nt), n_draws, nt)
-    w <- sqrt(dfp / stats::rchisq(n_draws, dfp))
     out <- array(NA_real_, c(nrow(est), nt, n_draws))
     ok <- which(stats::complete.cases(S) & stats::complete.cases(est))
-    for (i in ok) {
+    for (i in ok) {   # independent draws for every feature
+        z <- matrix(stats::rnorm(n_draws * nt), n_draws, nt)
+        w <- sqrt(dfp / stats::rchisq(n_draws, dfp))
         Si <- ((n - 1) * matrix(S[i, ], nt) + prior_df * diag(s0, nt)) / dfp
         L <- chol(Si / n + diag(1e-12, nt))
         out[i, , ] <- t(sweep((z %*% L) * w, 2, est[i, ], "+"))
@@ -239,8 +243,10 @@ lot_ots_probabilities <- function(object, assay, visits,
 #'
 #' From the probabilistic OTS of [lot_ots_probabilities()], computes for each
 #' feature the probability that all groups have the same OTS,
-#' \eqn{\sum_s \prod_g P_g(s)}, treating groups as independent, and each
-#' group's most likely OTS.
+#' \eqn{\sum_s \prod_g P_g(s)}, treating groups as independent given the
+#' estimated centring and thresholds, and each group's most likely OTS.
+#' Centring estimated from all groups makes them dependent; for agreement,
+#' [lot_joint_agreement()] keeps that dependence and is preferred.
 #'
 #' @param object A `LongOmicsTraj` object after [lot_ots_probabilities()].
 #' @param groups Groups to compare; defaults to all.

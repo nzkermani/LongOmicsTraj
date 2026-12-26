@@ -87,3 +87,37 @@ test_that("informative errors", {
     expect_error(lot_probabilistic_agreement(make_prob_lot()),
                  "lot_ots_probabilities")
 })
+
+test_that("model draws are independent across features", {
+    lot <- make_prob_lot()
+    inp <- LongOmicsTraj:::.lot_prob_inputs(lot, "x", c("v1", "v2", "v3"), "group")
+    set.seed(3)
+    d <- LongOmicsTraj:::.lot_model_draws(inp$subj$A, inp$est$A, 400, 4)
+    z <- sweep(d[, 1, ], 1, inp$est$A[, 1])
+    r <- cor(z[1, ], z[2, ])
+    expect_lt(abs(r), 0.2)
+})
+
+test_that("joint agreement matches the product formula without centring", {
+    lot <- make_prob_lot()
+    v <- c("v1", "v2", "v3")
+    j <- as.data.frame(lot_joint_agreement(lot, assay = "x", visits = v,
+                                           n_draws = 1500)@results$joint_agreement)
+    b <- lot_ots_probabilities(lot, assay = "x", visits = v, method = "bootstrap",
+                               n_draws = 1500, seed = 2)
+    a <- as.data.frame(lot_probabilistic_agreement(b))
+    m <- merge(j, a, by = "object_id")
+    expect_equal(nrow(j), 30)
+    expect_true(all(j$p_shared >= 0 & j$p_shared <= 1))
+    expect_lt(max(abs(m$p_shared.x - m$p_shared.y)), 0.1)
+    expect_identical(j$shared_label[j$object_id == "g1"], "up_flat")
+})
+
+test_that("joint agreement re-estimates relative centring", {
+    lot <- make_prob_lot(center = "relative")
+    j <- lot_joint_agreement(lot, assay = "x", visits = c("v1", "v2", "v3"),
+                             n_draws = 300)
+    expect_identical(j@results$joint_agreement_settings$center, "relative")
+    expect_identical(LongOmicsTraj:::.lot_code_labels(c(0L, 1L, 5L, 8L), 2L),
+                     c("up_up", "flat_up", "down_flat", "down_down"))
+})
