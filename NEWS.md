@@ -1,5 +1,12 @@
 # LongOmicsTraj NEWS
 
+## LongOmicsTraj 0.99.4
+
+### New features
+
+* New `lot_ots_probabilities()` gives probabilistic Ordinal Trajectory States: for every feature and group, the probability of each OTS rather than a single label, from a moderated multivariate-t model of the subjects' changes (`method = "model"`, the default) or a bootstrap of subjects within groups (`method = "bootstrap"`). Thresholds and centring are those of the standard workflow.
+* New `lot_probabilistic_agreement()` gives, for every feature, the probability that all groups share an OTS, and each group's most likely OTS.
+
 ## LongOmicsTraj 0.99.3
 
 ### New features

@@ -1,7 +1,7 @@
 Package: LongOmicsTraj
 Type: Package
 Title: Longitudinal Omics Trajectory Clustering and Analysis Engine
-Version: 0.99.3
+Version: 0.99.4
 Authors@R:
     person(
         given = "Nazanin",
